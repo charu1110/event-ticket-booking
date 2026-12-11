@@ -155,4 +155,16 @@ describe("POST /api/auth/login", () => {
     });
     expect(res.body.token).toBeUndefined();
   });
+
+  it.each([
+    ["the email is missing", { password: "secret123" }, "Email is required"],
+    ["the password is missing", { email: "asha@example.com" }, "Password is required"],
+  ])("returns 400 when %s", async (_case, body, message) => {
+    const res = await request(app).post("/api/auth/login").send(body);
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toEqual({
+      error: { code: "VALIDATION_ERROR", message },
+    });
+  });
 });
