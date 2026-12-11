@@ -69,4 +69,20 @@ describe("POST /api/auth/register", () => {
     const count = await User.countDocuments({ email: validUser.email });
     expect(count).toBe(1);
   });
+
+  it.each([
+    ["the email is not valid", { email: "not-an-email" }, "A valid email is required"],
+    ["the password is shorter than 8 characters", { password: "short1" }, "Password must be at least 8 characters"],
+    ["the name is missing", { name: "" }, "Name is required"],
+  ])("returns 400 when %s", async (_case, override, message) => {
+    const res = await request(app)
+      .post("/api/auth/register")
+      .send({ ...validUser, ...override });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toEqual({
+      error: { code: "VALIDATION_ERROR", message },
+    });
+    expect(await User.countDocuments()).toBe(0);
+  });
 });
