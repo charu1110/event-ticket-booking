@@ -140,4 +140,19 @@ describe("POST /api/auth/login", () => {
     });
     expect(res.body.token).toBeUndefined();
   });
+
+  it("returns 401 with the same message when the email is not registered", async () => {
+    const res = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "nobody@example.com", password: "secret123" });
+
+    expect(res.statusCode).toBe(401);
+    expect(res.body).toEqual({
+      error: {
+        code: "INVALID_CREDENTIALS",
+        message: "Invalid email or password",
+      },
+    });
+    expect(res.body.token).toBeUndefined();
+  });
 });
