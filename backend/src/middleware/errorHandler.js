@@ -10,6 +10,14 @@ function errorHandler(err, req, res, next) {
     });
   }
 
+  // MongoDB's unique index rejected a duplicate email (safety net for two
+  // registrations arriving at the same moment).
+  if (err.code === 11000 && err.keyValue && err.keyValue.email) {
+    return res.status(409).json({
+      error: { code: "EMAIL_TAKEN", message: "Email is already registered" },
+    });
+  }
+
   // Anything we did not expect: log it, but don't leak details to the client.
   console.error(err);
   return res.status(500).json({
