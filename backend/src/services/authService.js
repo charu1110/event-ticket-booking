@@ -29,14 +29,20 @@ async function login({ email, password }) {
   // 1. find the user by email
   const user = await User.findOne({ email });
 
-  // 2. create the token
+  // 2. check the password
+  const passwordOk = await bcrypt.compare(password, user.password);
+  if (!passwordOk) {
+    throw new AppError(401, "INVALID_CREDENTIALS", "Invalid email or password");
+  }
+
+  // 3. create the token
   const token = jwt.sign(
     { sub: user._id.toString(), role: user.role },
-    env.jwtSecret, // the secret name from env.js
+    env.jwtSecret,
     { expiresIn: "1d" },
   );
 
-  // 3. return token + public user (no password!)
+  // 4. return token + public user (no password!)
   return { token, user: toPublicUser(user) };
 }
 
