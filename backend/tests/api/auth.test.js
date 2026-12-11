@@ -43,4 +43,16 @@ describe("POST /api/auth/register", () => {
     const matches = await bcrypt.compare("123hello", user.password);
     expect(matches).toBe(true);
   });
+
+  it("ignores a role sent in the body, so nobody can register as admin", async () => {
+    const res = await request(app)
+      .post("/api/auth/register")
+      .send({ ...validUser, role: "admin" });
+
+    expect(res.statusCode).toBe(201);
+    expect(res.body.user.role).toBe("user");
+
+    const user = await User.findOne({ email: validUser.email });
+    expect(user.role).toBe("user");
+  });
 });
