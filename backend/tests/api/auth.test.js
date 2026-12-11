@@ -2,6 +2,9 @@ const request = require("supertest");
 const app = require("../../src/app");
 const db = require("../setup/db");
 
+const bcrypt = require("bcryptjs");
+const User = require("../../src/models/User");
+
 beforeAll(db.connect);
 afterEach(db.clear);
 afterAll(db.close);
@@ -24,5 +27,20 @@ describe("POST /api/auth/register", () => {
       role: "user",
     });
     expect(res.body.user.password).toBeUndefined();
+  });
+
+  it("stores the password hashed , not as plain text", async () => {
+    // register a user through api
+    await request(app)
+      .post("/api/auth/register")
+      .send({ name: "charu", email: "demo@gmail.com", password: "123hello" });
+
+    //read that user directly from the database
+    const user = await User.findOne({ email: "demo@gmail.com" });
+
+    expect(user.password).not.toBe("123hello");
+
+    const matches = await bcrypt.compare("123hello", user.password);
+    expect(matches).toBe(true);
   });
 });
