@@ -75,8 +75,16 @@ describe("POST /api/auth/register", () => {
   });
 
   it.each([
-    ["the email is not valid", { email: "not-an-email" }, "A valid email is required"],
-    ["the password is shorter than 8 characters", { password: "short1" }, "Password must be at least 8 characters"],
+    [
+      "the email is not valid",
+      { email: "not-an-email" },
+      "A valid email is required",
+    ],
+    [
+      "the password is shorter than 8 characters",
+      { password: "short1" },
+      "Password must be at least 8 characters",
+    ],
     ["the name is missing", { name: "" }, "Name is required"],
   ])("returns 400 when %s", async (_case, override, message) => {
     const res = await request(app)
@@ -114,5 +122,22 @@ describe("POST /api/auth/login", () => {
     const payload = jwt.verify(res.body.token, "test-secret");
     expect(payload.sub).toBe(userId);
     expect(payload.role).toBe("user");
+  });
+
+  it("returns 401 when the password is wrong", async () => {
+    await request(app).post("/api/auth/register").send(validUser);
+
+    const res = await request(app)
+      .post("/api/auth/login")
+      .send({ email: validUser.email, password: "wrongpass123" });
+
+    expect(res.statusCode).toBe(401);
+    expect(res.body).toEqual({
+      error: {
+        code: "INVALID_CREDENTIALS",
+        message: "Invalid email or password",
+      },
+    });
+    expect(res.body.token).toBeUndefined();
   });
 });
