@@ -7,4 +7,6 @@ const router = express.Router();
 
 router.post("/register", registerRules, validate, authController.register);
 
+router.post("/login", authController.login);
+
 module.exports = router;

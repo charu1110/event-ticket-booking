@@ -1,6 +1,8 @@
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const AppError = require("../utils/AppError");
+const jwt = require("jsonwebtoken");
+const env = require("../config/env");
 
 // Only these fields are ever sent back to the client (never the password).
 function toPublicUser(user) {
@@ -23,4 +25,19 @@ async function register({ name, email, password }) {
   return toPublicUser(user);
 }
 
-module.exports = { register };
+async function login({ email, password }) {
+  // 1. find the user by email
+  const user = await User.findOne({ email });
+
+  // 2. create the token
+  const token = jwt.sign(
+    { sub: user._id.toString(), role: user.role },
+    env.jwtSecret, // the secret name from env.js
+    { expiresIn: "1d" },
+  );
+
+  // 3. return token + public user (no password!)
+  return { token, user: toPublicUser(user) };
+}
+
+module.exports = { register, login };
