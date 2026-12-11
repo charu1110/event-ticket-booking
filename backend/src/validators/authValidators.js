@@ -8,4 +8,9 @@ const registerRules = [
     .withMessage("Password must be at least 8 characters"),
 ];
 
-module.exports = { registerRules };
+const loginRules = [
+  body("email").trim().notEmpty().withMessage("Email is required"),
+  body("password").notEmpty().withMessage("Password is required"),
+];
+
+module.exports = { registerRules, loginRules };
