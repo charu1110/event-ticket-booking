@@ -55,4 +55,18 @@ describe("POST /api/auth/register", () => {
     const user = await User.findOne({ email: validUser.email });
     expect(user.role).toBe("user");
   });
+
+  it("returns 409 when the email is already registered", async () => {
+    await request(app).post("/api/auth/register").send(validUser);
+
+    const res = await request(app).post("/api/auth/register").send(validUser);
+
+    expect(res.statusCode).toBe(409);
+    expect(res.body).toEqual({
+      error: { code: "EMAIL_TAKEN", message: "Email is already registered" },
+    });
+
+    const count = await User.countDocuments({ email: validUser.email });
+    expect(count).toBe(1);
+  });
 });
