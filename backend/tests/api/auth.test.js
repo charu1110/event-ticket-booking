@@ -1,8 +1,12 @@
+// Set before the app is loaded, because config/env.js reads it at require time.
+process.env.JWT_SECRET = "test-secret";
+
 const request = require("supertest");
 const app = require("../../src/app");
 const db = require("../setup/db");
 
 const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 const User = require("../../src/models/User");
 
 beforeAll(db.connect);
@@ -84,5 +88,31 @@ describe("POST /api/auth/register", () => {
       error: { code: "VALIDATION_ERROR", message },
     });
     expect(await User.countDocuments()).toBe(0);
+  });
+});
+
+describe("POST /api/auth/login", () => {
+  it("returns a JWT token and the user when the details are correct", async () => {
+    const registered = await request(app)
+      .post("/api/auth/register")
+      .send(validUser);
+    const userId = registered.body.user.id;
+
+    const res = await request(app)
+      .post("/api/auth/login")
+      .send({ email: validUser.email, password: validUser.password });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.user).toEqual({
+      id: userId,
+      name: "Asha Verma",
+      email: "asha@example.com",
+      role: "user",
+    });
+
+    // The token must be signed with our secret and say who the user is.
+    const payload = jwt.verify(res.body.token, "test-secret");
+    expect(payload.sub).toBe(userId);
+    expect(payload.role).toBe("user");
   });
 });
