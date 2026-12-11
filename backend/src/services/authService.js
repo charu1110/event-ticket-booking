@@ -26,14 +26,10 @@ async function register({ name, email, password }) {
 }
 
 async function login({ email, password }) {
-  // 1. find the user by email
+  // 1. find the user by email and 2. check the password.
+  // Both failures give the same error, so nobody can learn which emails exist.
   const user = await User.findOne({ email });
-  if (!user) {
-    throw new AppError(401, "INVALID_CREDENTIALS", "Invalid email or password");
-  }
-
-  // 2. check the password
-  const passwordOk = await bcrypt.compare(password, user.password);
+  const passwordOk = user && (await bcrypt.compare(password, user.password));
   if (!passwordOk) {
     throw new AppError(401, "INVALID_CREDENTIALS", "Invalid email or password");
   }
