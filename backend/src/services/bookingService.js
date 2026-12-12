@@ -68,7 +68,7 @@ async function listMine(userId) {
     return {
       ...toPublicBooking({ ...booking.toObject(), event: event ? event._id : null }),
       event: event
-        ? { id: event._id.toString(), name: event.name, venue: event.venue, dateTime: event.dateTime }
+        ? { id: event._id.toString(), name: event.name, venue: event.venue, category: event.category, dateTime: event.dateTime }
         : null,
     };
   });
