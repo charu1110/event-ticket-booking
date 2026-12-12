@@ -1,5 +1,7 @@
 # Event Ticket Booking System
 
+[![Backend tests](https://github.com/charu1110/event-ticket-booking/actions/workflows/backend-tests.yml/badge.svg)](https://github.com/charu1110/event-ticket-booking/actions/workflows/backend-tests.yml)
+
 Incubyte TDD kata: a ticket booking app with an Express + MongoDB backend and a React frontend.
 
 ## Backend
