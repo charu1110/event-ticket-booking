@@ -47,11 +47,21 @@ async function create(data) {
   return toPublicEvent(event);
 }
 
-// Only events that haven't started yet, soonest first.
-async function listUpcoming() {
-  const events = await Event.find({ dateTime: { $gt: new Date() } }).sort({
-    dateTime: 1,
-  });
+// Turn user text into a safe pattern: characters like . * ( mean nothing special.
+function escapeRegex(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Only events that haven't started yet, soonest first, with optional search.
+async function listUpcoming({ q } = {}) {
+  const filter = { dateTime: { $gt: new Date() } };
+
+  if (q) {
+    const pattern = new RegExp(escapeRegex(q), "i"); // "i" = ignore upper/lower case
+    filter.$or = [{ name: pattern }, { venue: pattern }];
+  }
+
+  const events = await Event.find(filter).sort({ dateTime: 1 });
   return events.map(toPublicEvent);
 }
 

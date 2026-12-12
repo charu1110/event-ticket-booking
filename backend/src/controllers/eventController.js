@@ -6,7 +6,7 @@ async function create(req, res) {
 }
 
 async function list(req, res) {
-  const events = await eventService.listUpcoming();
+  const events = await eventService.listUpcoming(req.query);
   res.status(200).json({ events });
 }
 
