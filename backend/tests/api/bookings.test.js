@@ -181,6 +181,23 @@ describe("POST /api/bookings", () => {
     expect((await Event.findById(event._id)).seatsAvailable).toBe(2);
     expect(await Booking.countDocuments()).toBe(1);
   });
+
+  it("gives the seats back if saving the booking fails", async () => {
+    const event = await createEvent({ seatsAvailable: 200 });
+    // Simulate the database failing right after the seats were taken.
+    jest.spyOn(Booking, "create").mockRejectedValueOnce(new Error("save failed"));
+    jest.spyOn(console, "error").mockImplementation(() => {}); // keep the 500 log quiet
+
+    const res = await request(app)
+      .post("/api/bookings")
+      .set("Authorization", `Bearer ${tokenFor("user")}`)
+      .send({ eventId: event._id.toString(), tickets: 3 });
+    jest.restoreAllMocks(); // undo the fakes before checking, so a failure can't leak them
+
+    expect(res.status).toBe(500);
+    expect((await Event.findById(event._id)).seatsAvailable).toBe(200);
+    expect(await Booking.countDocuments()).toBe(0);
+  });
 });
 
 const OTHER_USER_ID = "000000000000000000000002";
