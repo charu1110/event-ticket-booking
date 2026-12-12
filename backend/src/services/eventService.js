@@ -45,4 +45,12 @@ async function create(data) {
   return toPublicEvent(event);
 }
 
-module.exports = { create };
+// Only events that haven't started yet, soonest first.
+async function listUpcoming() {
+  const events = await Event.find({ dateTime: { $gt: new Date() } }).sort({
+    dateTime: 1,
+  });
+  return events.map(toPublicEvent);
+}
+
+module.exports = { create, listUpcoming };

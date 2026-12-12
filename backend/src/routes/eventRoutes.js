@@ -7,6 +7,9 @@ const validate = require("../middleware/validate");
 
 const router = express.Router();
 
+// Public: anyone can see upcoming events.
+router.get("/", eventController.list);
+
 // Guards first (401/403), then input checks (400), then the controller.
 router.post(
   "/",
