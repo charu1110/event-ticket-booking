@@ -1,0 +1,55 @@
+// Set before the app is loaded, because config/env.js reads it at require time.
+process.env.JWT_SECRET = "test-secret";
+
+const request = require("supertest");
+const app = require("../../src/app");
+const db = require("../setup/db");
+const { tokenFor } = require("../setup/tokens");
+const Event = require("../../src/models/Event");
+const Booking = require("../../src/models/Booking");
+
+beforeAll(db.connect);
+afterEach(db.clear);
+afterAll(db.close);
+
+const DAY = 24 * 60 * 60 * 1000;
+const USER_ID = "000000000000000000000001"; // tokenFor() uses this id by default
+
+// An upcoming event with 200 seats at 1500 each, saved straight to the database.
+function createEvent(overrides = {}) {
+  return Event.create({
+    eventCode: "ROCK2027",
+    name: "Rock Night",
+    venue: "City Arena",
+    category: "concert",
+    dateTime: new Date(Date.now() + 30 * DAY),
+    ticketPrice: 1500,
+    seatsAvailable: 200,
+    ...overrides,
+  });
+}
+
+describe("POST /api/bookings", () => {
+  it("books tickets for a logged-in user: 201 and the seats go down", async () => {
+    const event = await createEvent();
+
+    const res = await request(app)
+      .post("/api/bookings")
+      .set("Authorization", `Bearer ${tokenFor("user")}`)
+      .send({ eventId: event._id.toString(), tickets: 3 });
+
+    expect(res.statusCode).toBe(201);
+    expect(res.body.booking).toMatchObject({
+      id: expect.any(String),
+      eventId: event._id.toString(),
+      tickets: 3,
+      status: "confirmed",
+      bookedAt: expect.any(String),
+    });
+
+    expect((await Event.findById(event._id)).seatsAvailable).toBe(197);
+
+    const saved = await Booking.findById(res.body.booking.id);
+    expect(saved.user.toString()).toBe(USER_ID);
+  });
+});
