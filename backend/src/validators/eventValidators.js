@@ -1,4 +1,4 @@
-const { body } = require("express-validator");
+const { body, query } = require("express-validator");
 
 const CATEGORIES = ["concert", "conference", "sports", "theatre"];
 
@@ -24,4 +24,15 @@ const eventRules = [
     .withMessage("Seats available must be a whole number of 0 or more"),
 ];
 
-module.exports = { eventRules, CATEGORIES };
+// Search filters on GET /api/events. All are optional.
+const searchRules = [
+  query("q").optional().isString().withMessage("Search text must be a single value"),
+  query("category")
+    .optional()
+    .isIn(CATEGORIES)
+    .withMessage(`Category must be one of: ${CATEGORIES.join(", ")}`),
+  query("from").optional().isISO8601().withMessage("From must be a valid date"),
+  query("to").optional().isISO8601().withMessage("To must be a valid date"),
+];
+
+module.exports = { eventRules, searchRules, CATEGORIES };
