@@ -123,7 +123,7 @@ describe("POST /api/events", () => {
 
     // 3. Check the answer
     expect(res.status).toBe(409);
-    expect(res.body.error.code).toBe("EVENT_CODE_EXISTS");
+    expect(res.body.error.code).toBe("EVENT_CODE_TAKEN");
 
     // 4. Only one event should be in the database
     expect(await Event.countDocuments()).toBe(1);
