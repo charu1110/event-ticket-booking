@@ -41,12 +41,19 @@ async function create({ userId, eventId, tickets }) {
   }
 
   // Price is copied now, so later price changes don't affect this booking.
-  const booking = await Booking.create({
-    user: userId,
-    event: eventId,
-    tickets,
-    totalPrice: event.ticketPrice * tickets,
-  });
+  let booking;
+  try {
+    booking = await Booking.create({
+      user: userId,
+      event: eventId,
+      tickets,
+      totalPrice: event.ticketPrice * tickets,
+    });
+  } catch (err) {
+    // The seats were already taken above; give them back so none are lost.
+    await Event.updateOne({ _id: eventId }, { $inc: { seatsAvailable: tickets } });
+    throw err;
+  }
   return toPublicBooking(booking);
 }
 
