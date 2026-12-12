@@ -83,6 +83,12 @@ async function cancel({ bookingId, userId }) {
     throw new AppError(403, "FORBIDDEN", "You can only cancel your own bookings");
   }
 
+  // Cancelling is only allowed before the event starts.
+  const event = await Event.findById(booking.event);
+  if (event && event.dateTime <= new Date()) {
+    throw new AppError(409, "EVENT_STARTED", "This event has already started");
+  }
+
   // Switch confirmed -> cancelled in ONE database step. If two cancels arrive
   // together, only one can match "status: confirmed"; the other gets null.
   const cancelled = await Booking.findOneAndUpdate(
