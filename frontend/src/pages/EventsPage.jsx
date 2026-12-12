@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import Alert from "../components/Alert";
 import BookingForm from "../components/BookingForm";
 import EventCard from "../components/EventCard";
 import Hero from "../components/Hero";
+import { EmptyState, EventCardSkeleton } from "../components/Placeholders";
 import { categoryStyle } from "../categories";
 import { pageClass } from "../styles";
 
@@ -45,6 +45,7 @@ export default function EventsPage() {
   return (
     <>
       <Hero
+        query={filters.q}
         category={filters.category}
         onSearch={(q) => setFilters({ ...filters, q })}
         onCategory={(category) => setFilters({ ...filters, category })}
@@ -70,13 +71,21 @@ export default function EventsPage() {
           )}
         </div>
 
-        <Alert>{error}</Alert>
-        {loading && <p className="text-slate-500">Loading...</p>}
+        {error && (
+          <EmptyState icon="📡" title="We couldn't load events" text={error} actionLabel="Try again" onAction={() => setFilters({ ...filters })} />
+        )}
         {!loading && !error && events.length === 0 && (
-          <p className="text-slate-500">No upcoming events match your search.</p>
+          <EmptyState
+            icon="🔍"
+            title="No events found"
+            text={filters.q || filters.category ? "Nothing matches these filters. Try another search or category." : "There are no upcoming events yet. Check back soon!"}
+            actionLabel={filters.q || filters.category ? "Show all events" : undefined}
+            onAction={() => setFilters({ q: "", category: "" })}
+          />
         )}
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {loading && [1, 2, 3, 4, 5, 6].map((n) => <EventCardSkeleton key={n} />)}
           {!loading &&
             events.map((event) => (
               <EventCard key={event.id} event={event}>

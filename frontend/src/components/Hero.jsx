@@ -1,12 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CATEGORIES, categoryStyle } from "../categories";
 import { APP_NAME, buttonClass } from "../styles";
 
 // The big dark banner at the top of the events page, with the search box and
 // the category chips inside it. It only reports what the user picked (onSearch,
 // onCategory); EventsPage does the loading.
-export default function Hero({ category, onSearch, onCategory }) {
-  const [text, setText] = useState("");
+export default function Hero({ query, category, onSearch, onCategory }) {
+  const [text, setText] = useState(query);
+
+  // When the search is cleared elsewhere (e.g. "Show all events"), empty the box too.
+  useEffect(() => setText(query), [query]);
 
   function handleSubmit(e) {
     e.preventDefault();
