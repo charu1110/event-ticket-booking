@@ -19,6 +19,21 @@ npm test               # run tests (uses an in-memory MongoDB, no .env needed)
 
 There is no public way to become an admin: `npm run seed` is the only way. Running it again is safe.
 
+### Demo data
+
+```bash
+npm run seed:demo      # 8 upcoming events, 2 demo users and a few bookings
+```
+
+It only adds what is missing, so running it again changes nothing. Demo logins (normal users):
+
+| Name | Email | Password |
+|---|---|---|
+| Priya Sharma | priya@example.com | demo-pass-123 |
+| Rahul Verma | rahul@example.com | demo-pass-123 |
+
+These passwords are public on purpose. Don't reuse them for real accounts. The admin login is the one you set in `.env` for `npm run seed`.
+
 ## Frontend
 
 React (Vite) + Tailwind CSS + React Router. Start the backend first, then:
