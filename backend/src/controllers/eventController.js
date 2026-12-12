@@ -10,4 +10,8 @@ async function list(req, res) {
   res.status(200).json({ events });
 }
 
-module.exports = { create, list };
+async function getById(req, res) {
+  const event = await eventService.getById(req.params.id);
+  res.status(200).json({ event });
+}
+module.exports = { create, list, getById };

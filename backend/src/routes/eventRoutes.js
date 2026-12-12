@@ -10,6 +10,7 @@ const router = express.Router();
 // Public: anyone can see upcoming events.
 router.get("/", eventController.list);
 
+router.get("/:id", eventController.getById);
 // Guards first (401/403), then input checks (400), then the controller.
 router.post(
   "/",
@@ -17,7 +18,7 @@ router.post(
   requireAdmin,
   eventRules,
   validate,
-  eventController.create
+  eventController.create,
 );
 
 module.exports = router;

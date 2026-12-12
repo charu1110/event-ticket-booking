@@ -1,5 +1,6 @@
 const Event = require("../models/Event");
 const AppError = require("../utils/AppError");
+const mongoose = require("mongoose");
 
 // The shape of an event we send to the client.
 function toPublicEvent(event) {
@@ -53,4 +54,17 @@ async function listUpcoming() {
   return events.map(toPublicEvent);
 }
 
-module.exports = { create, listUpcoming };
+async function getById(id) {
+  // "abc" is not a real MongoDB id, so findById would crash (500). Stop early with a 404.
+  if (!mongoose.isValidObjectId(id)) {
+    throw new AppError(404, "EVENT_NOT_FOUND", "Event not found");
+  }
+
+  const event = await Event.findById(id);
+  if (!event) {
+    throw new AppError(404, "EVENT_NOT_FOUND", "Event not found");
+  }
+  return toPublicEvent(event);
+}
+
+module.exports = { create, listUpcoming, getById };
