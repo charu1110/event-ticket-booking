@@ -105,4 +105,27 @@ describe("POST /api/events", () => {
     });
     expect(await Event.countDocuments()).toBe(0);
   });
+
+  it("returns 409 when the event code already exists", async () => {
+    const token = tokenFor("admin");
+
+    // 1. Create the event once (this one should work)
+    await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${token}`)
+      .send(validEvent);
+
+    // 2. Try to create the SAME event again
+    const res = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${token}`)
+      .send(validEvent);
+
+    // 3. Check the answer
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe("EVENT_CODE_EXISTS");
+
+    // 4. Only one event should be in the database
+    expect(await Event.countDocuments()).toBe(1);
+  });
 });
