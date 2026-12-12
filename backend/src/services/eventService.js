@@ -16,33 +16,22 @@ function toPublicEvent(event) {
   };
 }
 
+// Only these fields may be saved from a request body (nothing else sneaks in).
+function pickEventFields(data) {
+  const { eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable } = data;
+  return { eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable };
+}
+
 async function create(data) {
-  // Pick the allowed fields explicitly, so nothing else from the body is saved.
-  const {
-    eventCode,
-    name,
-    venue,
-    category,
-    dateTime,
-    ticketPrice,
-    seatsAvailable,
-  } = data;
+  const fields = pickEventFields(data);
 
   // Stop if this event code is already used.
-  const existing = await Event.findOne({ eventCode });
+  const existing = await Event.findOne({ eventCode: fields.eventCode });
   if (existing) {
     throw new AppError(409, "EVENT_CODE_TAKEN", "Event code already exists");
   }
 
-  const event = await Event.create({
-    eventCode,
-    name,
-    venue,
-    category,
-    dateTime,
-    ticketPrice,
-    seatsAvailable,
-  });
+  const event = await Event.create(fields);
   return toPublicEvent(event);
 }
 
@@ -69,26 +58,18 @@ async function getById(id) {
 
 // PUT replaces the whole event with the (already validated) fields.
 async function update(id, data) {
-  const {
-    eventCode,
-    name,
-    venue,
-    category,
-    dateTime,
-    ticketPrice,
-    seatsAvailable,
-  } = data;
+  const fields = pickEventFields(data);
 
   // Is this code used by a DIFFERENT event? ($ne = "not equal", so we skip this event itself)
   // Checked BEFORE writing, so a rejected update never changes anything.
-  const taken = await Event.findOne({ eventCode, _id: { $ne: id } });
+  const taken = await Event.findOne({ eventCode: fields.eventCode, _id: { $ne: id } });
   if (taken) {
     throw new AppError(409, "EVENT_CODE_TAKEN", "Event code already exists");
   }
 
   const event = await Event.findByIdAndUpdate(
     id,
-    { eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable },
+    fields,
     { returnDocument: "after", runValidators: true }, // return the updated version
   );
   return toPublicEvent(event);
