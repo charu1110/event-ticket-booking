@@ -182,3 +182,44 @@ describe("POST /api/bookings", () => {
     expect(await Booking.countDocuments()).toBe(1);
   });
 });
+
+const OTHER_USER_ID = "000000000000000000000002";
+
+// A booking saved straight to the database (no seat changes), for list/cancel tests.
+function createBooking(event, overrides = {}) {
+  return Booking.create({
+    user: USER_ID,
+    event: event._id,
+    tickets: 2,
+    totalPrice: event.ticketPrice * 2,
+    ...overrides,
+  });
+}
+
+describe("GET /api/bookings/me", () => {
+  it("lists only my bookings, newest first, with the event's details", async () => {
+    const event = await createEvent();
+    await createBooking(event, { bookedAt: new Date(Date.now() - 2 * DAY), tickets: 1 });
+    await createBooking(event, { bookedAt: new Date(Date.now() - DAY), tickets: 4 });
+    await createBooking(event, { user: OTHER_USER_ID, tickets: 9 });
+
+    const res = await request(app)
+      .get("/api/bookings/me")
+      .set("Authorization", `Bearer ${tokenFor("user")}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.bookings.map((b) => b.tickets)).toEqual([4, 1]);
+    expect(res.body.bookings[0].event).toEqual({
+      id: event._id.toString(),
+      name: "Rock Night",
+      venue: "City Arena",
+      dateTime: event.dateTime.toISOString(),
+    });
+  });
+
+  it("returns 401 when not logged in", async () => {
+    const res = await request(app).get("/api/bookings/me");
+
+    expect(res.status).toBe(401);
+  });
+});
