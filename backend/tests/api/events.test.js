@@ -288,3 +288,44 @@ describe("PUT /api/events/:id", () => {
     expect(await Event.countDocuments()).toBe(0);
   });
 });
+
+describe("DELETE /api/events/:id", () => {
+  it("lets an admin delete an event: 204 with no body, then it is gone", async () => {
+    const saved = await Event.create(validEvent);
+
+    const res = await request(app)
+      .delete(`/api/events/${saved._id}`)
+      .set("Authorization", `Bearer ${tokenFor("admin")}`);
+
+    expect(res.statusCode).toBe(204);
+    expect(res.text).toBe("");
+
+    const after = await request(app).get(`/api/events/${saved._id}`);
+    expect(after.statusCode).toBe(404);
+  });
+
+  it("returns 401 without a token and 403 for a normal user", async () => {
+    const saved = await Event.create(validEvent);
+
+    const noToken = await request(app).delete(`/api/events/${saved._id}`);
+    const asUser = await request(app)
+      .delete(`/api/events/${saved._id}`)
+      .set("Authorization", `Bearer ${tokenFor("user")}`);
+
+    expect(noToken.statusCode).toBe(401);
+    expect(asUser.statusCode).toBe(403);
+    expect(await Event.countDocuments()).toBe(1);
+  });
+
+  it.each([
+    ["an unknown id", "000000000000000000000000"],
+    ["a malformed id", "abc"],
+  ])("returns 404 when deleting %s", async (_label, id) => {
+    const res = await request(app)
+      .delete(`/api/events/${id}`)
+      .set("Authorization", `Bearer ${tokenFor("admin")}`);
+
+    expect(res.statusCode).toBe(404);
+    expect(res.body.error.code).toBe("EVENT_NOT_FOUND");
+  });
+});
