@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CATEGORIES } from "../format";
+import { CATEGORIES } from "../categories";
 import { buttonClass, cardClass, inputClass } from "../styles";
 import Alert from "./Alert";
 

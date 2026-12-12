@@ -3,7 +3,7 @@ import { api } from "../api";
 import Alert from "../components/Alert";
 import BookingForm from "../components/BookingForm";
 import EventCard from "../components/EventCard";
-import { CATEGORIES } from "../format";
+import { CATEGORIES } from "../categories";
 import { buttonClass, inputBase } from "../styles";
 
 export default function EventsPage() {
