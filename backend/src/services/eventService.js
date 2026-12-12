@@ -73,7 +73,19 @@ async function listUpcoming({ q, category, from, to } = {}) {
   }
 
   const events = await Event.find(filter).sort({ dateTime: 1 });
-  return events.map(toPublicEvent);
+
+  // Add up the tickets of confirmed bookings per event, in one query.
+  // seatsAvailable + ticketsSold = the event's total seats (for the seats-left bar).
+  const sold = await Booking.aggregate([
+    { $match: { event: { $in: events.map((e) => e._id) }, status: "confirmed" } },
+    { $group: { _id: "$event", tickets: { $sum: "$tickets" } } },
+  ]);
+  const soldByEvent = new Map(sold.map((s) => [s._id.toString(), s.tickets]));
+
+  return events.map((event) => ({
+    ...toPublicEvent(event),
+    ticketsSold: soldByEvent.get(event._id.toString()) || 0,
+  }));
 }
 
 async function getById(id) {
