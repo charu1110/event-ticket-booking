@@ -192,6 +192,22 @@ describe("GET /api/events search", () => {
     expect(res.statusCode).toBe(200);
     expect(codes(res)).toEqual([]);
   });
+
+  it("filters by category", async () => {
+    const res = await request(app).get("/api/events").query({ category: "concert" });
+
+    expect(res.statusCode).toBe(200);
+    expect(codes(res)).toEqual(["ROCK1", "JAZZ1"]);
+  });
+
+  it("combines category with q", async () => {
+    // "al" matches Rockport Hall (concert) and National Stadium (sports).
+    const res = await request(app)
+      .get("/api/events")
+      .query({ q: "al", category: "sports" });
+
+    expect(codes(res)).toEqual(["FOOT1"]);
+  });
 });
 
 describe("GET /api/events/:id", () => {
