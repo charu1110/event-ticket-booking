@@ -83,15 +83,23 @@ async function cancel({ bookingId, userId }) {
     throw new AppError(403, "FORBIDDEN", "You can only cancel your own bookings");
   }
 
-  booking.status = "cancelled";
-  await booking.save();
+  // Switch confirmed -> cancelled in ONE database step. If two cancels arrive
+  // together, only one can match "status: confirmed"; the other gets null.
+  const cancelled = await Booking.findOneAndUpdate(
+    { _id: bookingId, status: "confirmed" },
+    { status: "cancelled" },
+    { returnDocument: "after" },
+  );
+  if (!cancelled) {
+    throw new AppError(409, "ALREADY_CANCELLED", "This booking is already cancelled");
+  }
 
-  // Give the tickets back to the event in one step.
+  // Only the request that cancelled it gives the tickets back.
   await Event.updateOne(
     { _id: booking.event },
     { $inc: { seatsAvailable: booking.tickets } },
   );
-  return toPublicBooking(booking);
+  return toPublicBooking(cancelled);
 }
 
 module.exports = { create, listMine, cancel };
