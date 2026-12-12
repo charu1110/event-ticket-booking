@@ -205,7 +205,10 @@ describe("PUT /api/events/:id", () => {
       .send(updatedEvent);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body.event).toEqual({ id: saved._id.toString(), ...updatedEvent });
+    expect(res.body.event).toEqual({
+      id: saved._id.toString(),
+      ...updatedEvent,
+    });
 
     // The change is really saved, not just echoed back.
     const inDb = await Event.findById(saved._id);
@@ -239,6 +242,35 @@ describe("PUT /api/events/:id", () => {
 
     expect(res.statusCode).toBe(400);
     expect(res.body.error.code).toBe("VALIDATION_ERROR");
-    expect((await Event.findById(saved._id)).ticketPrice).toBe(validEvent.ticketPrice);
+    expect((await Event.findById(saved._id)).ticketPrice).toBe(
+      validEvent.ticketPrice,
+    );
+  });
+
+  it("returns 409 when updating to another event's code", async () => {
+    await Event.create({ ...validEvent, eventCode: "AAA1" });
+    const b = await Event.create({ ...validEvent, eventCode: "BBB1" });
+
+    const res = await request(app)
+      .put(`/api/events/${b._id}`)
+      .set("Authorization", `Bearer ${tokenFor("admin")}`)
+      .send({ ...validEvent, eventCode: "AAA1" });
+
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe("EVENT_CODE_TAKEN");
+    const bAfter = await Event.findById(b._id);
+    expect(bAfter.eventCode).toBe("BBB1"); // B was not changed
+  });
+
+  it("lets an admin keep the event's own code", async () => {
+    const a = await Event.create({ ...validEvent, eventCode: "AAA1" });
+
+    const res = await request(app)
+      .put(`/api/events/${a._id}`)
+      .set("Authorization", `Bearer ${tokenFor("admin")}`)
+      .send({ ...validEvent, eventCode: "AAA1", name: "New name" });
+
+    expect(res.status).toBe(200);
+    expect(res.body.event.name).toBe("New name");
   });
 });
