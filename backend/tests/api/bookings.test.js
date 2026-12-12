@@ -280,4 +280,29 @@ describe("PATCH /api/bookings/:id/cancel", () => {
     expect((await Booking.findById(booking._id)).status).toBe("confirmed");
     expect((await Event.findById(event._id)).seatsAvailable).toBe(198);
   });
+
+  it("returns 409 when cancelling twice, and gives the seats back only once", async () => {
+    const event = await createEvent({ seatsAvailable: 198 });
+    const booking = await createBooking(event);
+
+    const first = await cancel(booking._id);
+    const second = await cancel(booking._id);
+
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(409);
+    expect(second.body).toEqual({
+      error: { code: "ALREADY_CANCELLED", message: "This booking is already cancelled" },
+    });
+    expect((await Event.findById(event._id)).seatsAvailable).toBe(200);
+  });
+
+  it("gives the seats back only once even if two cancels arrive together", async () => {
+    const event = await createEvent({ seatsAvailable: 198 });
+    const booking = await createBooking(event);
+
+    const results = await Promise.all([cancel(booking._id), cancel(booking._id)]);
+
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect((await Event.findById(event._id)).seatsAvailable).toBe(200);
+  });
 });
