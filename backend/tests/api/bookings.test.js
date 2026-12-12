@@ -162,4 +162,23 @@ describe("POST /api/bookings", () => {
     expect((await Event.findById(event._id)).seatsAvailable).toBe(200);
     expect(await Booking.countDocuments()).toBe(0);
   });
+
+  it("never oversells: two bookings at the same moment for the last seats", async () => {
+    const event = await createEvent({ seatsAvailable: 5 });
+    const book = (userId) =>
+      request(app)
+        .post("/api/bookings")
+        .set("Authorization", `Bearer ${tokenFor("user", userId)}`)
+        .send({ eventId: event._id.toString(), tickets: 3 });
+
+    // Both requests are sent together; only one can get 3 of the 5 seats.
+    const results = await Promise.all([
+      book("000000000000000000000001"),
+      book("000000000000000000000002"),
+    ]);
+
+    expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect((await Event.findById(event._id)).seatsAvailable).toBe(2);
+    expect(await Booking.countDocuments()).toBe(1);
+  });
 });
