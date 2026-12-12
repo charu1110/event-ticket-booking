@@ -1,10 +1,18 @@
 const express = require("express");
 const bookingController = require("../controllers/bookingController");
 const authenticate = require("../middleware/authenticate");
+const validate = require("../middleware/validate");
+const { bookingRules } = require("../validators/bookingValidators");
 
 const router = express.Router();
 
-// authenticate gives us req.user, so we know who is booking.
-router.post("/", authenticate, bookingController.create);
+// authenticate gives us req.user (who is booking); then the input is checked.
+router.post(
+  "/",
+  authenticate,
+  bookingRules,
+  validate,
+  bookingController.create,
+);
 
 module.exports = router;

@@ -1,5 +1,6 @@
 const Booking = require("../models/Booking");
 const Event = require("../models/Event");
+const AppError = require("../utils/AppError");
 
 // The shape of a booking we send to the client.
 function toPublicBooking(booking) {
@@ -16,9 +17,14 @@ function toPublicBooking(booking) {
 async function create({ userId, eventId, tickets }) {
   // Take the seats in ONE database step ($inc), so two requests can't both
   // read the same number and overwrite each other.
-  const event = await Event.findByIdAndUpdate(eventId, {
-    $inc: { seatsAvailable: -tickets },
-  });
+  const event = await Event.findOneAndUpdate(
+    { _id: eventId, seatsAvailable: { $gte: tickets } }, // only if enough seats
+    { $inc: { seatsAvailable: -tickets } }, // take them in the same step
+    { returnDocument: "after" },
+  );
+  if (!event) {
+    throw new AppError(409, "NOT_ENOUGH_SEATS", "Not enough seats available");
+  }
 
   // Price is copied now, so later price changes don't affect this booking.
   const booking = await Booking.create({
