@@ -71,13 +71,16 @@ function bookingNotFound() {
   return new AppError(404, "BOOKING_NOT_FOUND", "Booking not found");
 }
 
-async function cancel({ bookingId }) {
+async function cancel({ bookingId, userId }) {
   if (!mongoose.isValidObjectId(bookingId)) {
     throw bookingNotFound();
   }
   const booking = await Booking.findById(bookingId);
   if (!booking) {
     throw bookingNotFound();
+  }
+  if (booking.user.toString() !== userId) {
+    throw new AppError(403, "FORBIDDEN", "You can only cancel your own bookings");
   }
 
   booking.status = "cancelled";
