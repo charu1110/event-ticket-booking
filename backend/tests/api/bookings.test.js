@@ -323,3 +323,36 @@ describe("PATCH /api/bookings/:id/cancel", () => {
     expect((await Event.findById(event._id)).seatsAvailable).toBe(198);
   });
 });
+
+describe("DELETE /api/events/:id when the event has bookings", () => {
+  const deleteEvent = (eventId) =>
+    request(app)
+      .delete(`/api/events/${eventId}`)
+      .set("Authorization", `Bearer ${tokenFor("admin")}`);
+
+  it("returns 409 and keeps the event when it has confirmed bookings", async () => {
+    const event = await createEvent();
+    await createBooking(event);
+
+    const res = await deleteEvent(event._id);
+
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({
+      error: {
+        code: "EVENT_HAS_BOOKINGS",
+        message: "Cannot delete an event that has confirmed bookings",
+      },
+    });
+    expect(await Event.exists({ _id: event._id })).toBeTruthy();
+  });
+
+  it("still deletes an event whose bookings are all cancelled", async () => {
+    const event = await createEvent();
+    await createBooking(event, { status: "cancelled" });
+
+    const res = await deleteEvent(event._id);
+
+    expect(res.status).toBe(204);
+    expect(await Event.exists({ _id: event._id })).toBeFalsy();
+  });
+});
