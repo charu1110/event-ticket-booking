@@ -6,6 +6,7 @@ const app = require("../../src/app");
 const db = require("../setup/db");
 const { tokenFor } = require("../setup/tokens");
 const Event = require("../../src/models/Event");
+const Booking = require("../../src/models/Booking");
 
 beforeAll(db.connect);
 afterEach(db.clear);
@@ -160,7 +161,22 @@ describe("GET /api/events", () => {
       ...validEvent,
       eventCode: "SOON",
       dateTime: expect.any(String),
+      ticketsSold: 0,
     });
+  });
+
+  it("includes ticketsSold: the tickets of confirmed bookings only", async () => {
+    const event = await Event.create({ ...validEvent, seatsAvailable: 10 });
+    const booking = { user: "000000000000000000000001", event: event._id, totalPrice: 1 };
+    await Booking.create([
+      { ...booking, tickets: 3 },
+      { ...booking, tickets: 2 },
+      { ...booking, tickets: 4, status: "cancelled" }, // given back, so not sold
+    ]);
+
+    const res = await request(app).get("/api/events");
+
+    expect(res.body.events[0].ticketsSold).toBe(5);
   });
 });
 
