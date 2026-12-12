@@ -53,12 +53,15 @@ function escapeRegex(text) {
 }
 
 // Only events that haven't started yet, soonest first, with optional search.
-async function listUpcoming({ q } = {}) {
+async function listUpcoming({ q, category } = {}) {
   const filter = { dateTime: { $gt: new Date() } };
 
   if (q) {
     const pattern = new RegExp(escapeRegex(q), "i"); // "i" = ignore upper/lower case
     filter.$or = [{ name: pattern }, { venue: pattern }];
+  }
+  if (category) {
+    filter.category = category;
   }
 
   const events = await Event.find(filter).sort({ dateTime: 1 });
