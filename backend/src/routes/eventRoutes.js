@@ -2,9 +2,19 @@ const express = require("express");
 const eventController = require("../controllers/eventController");
 const authenticate = require("../middleware/authenticate");
 const requireAdmin = require("../middleware/requireAdmin");
+const { eventRules } = require("../validators/eventValidators");
+const validate = require("../middleware/validate");
 
 const router = express.Router();
 
-router.post("/", authenticate, requireAdmin, eventController.create);
+// Guards first (401/403), then input checks (400), then the controller.
+router.post(
+  "/",
+  authenticate,
+  requireAdmin,
+  eventRules,
+  validate,
+  eventController.create
+);
 
 module.exports = router;

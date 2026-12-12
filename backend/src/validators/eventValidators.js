@@ -1,0 +1,27 @@
+const { body } = require("express-validator");
+
+const CATEGORIES = ["concert", "conference", "sports", "theatre"];
+
+// Used for both create (POST) and update (PUT), since PUT sends the whole event.
+const eventRules = [
+  body("eventCode").trim().notEmpty().withMessage("Event code is required"),
+  body("name").trim().notEmpty().withMessage("Name is required"),
+  body("venue").trim().notEmpty().withMessage("Venue is required"),
+  body("category")
+    .isIn(CATEGORIES)
+    .withMessage(`Category must be one of: ${CATEGORIES.join(", ")}`),
+  body("dateTime")
+    .isISO8601()
+    .withMessage("Date and time must be a valid date")
+    .bail() // stop here if it's not a date, so we don't also check "future"
+    .custom((value) => new Date(value) > new Date())
+    .withMessage("Date and time must be in the future"),
+  body("ticketPrice")
+    .isFloat({ min: 0 })
+    .withMessage("Ticket price must be a number of 0 or more"),
+  body("seatsAvailable")
+    .isInt({ min: 0 })
+    .withMessage("Seats available must be a whole number of 0 or more"),
+];
+
+module.exports = { eventRules, CATEGORIES };
