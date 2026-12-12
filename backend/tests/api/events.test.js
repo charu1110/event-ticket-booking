@@ -5,6 +5,7 @@ const request = require("supertest");
 const app = require("../../src/app");
 const db = require("../setup/db");
 const { tokenFor } = require("../setup/tokens");
+const Event = require("../../src/models/Event");
 
 beforeAll(db.connect);
 afterEach(db.clear);
@@ -35,5 +36,24 @@ describe("POST /api/events", () => {
       id: expect.any(String),
       ...validEvent,
     });
+  });
+
+  it("returns 401 when there is no token", async () => {
+    const res = await request(app).post("/api/events").send(validEvent);
+
+    expect(res.statusCode).toBe(401);
+    expect(res.body.error.code).toBe("UNAUTHORIZED");
+    expect(await Event.countDocuments()).toBe(0);
+  });
+
+  it("returns 403 when a normal user tries to create an event", async () => {
+    const res = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${tokenFor("user")}`)
+      .send(validEvent);
+
+    expect(res.statusCode).toBe(403);
+    expect(res.body.error.code).toBe("FORBIDDEN");
+    expect(await Event.countDocuments()).toBe(0);
   });
 });
