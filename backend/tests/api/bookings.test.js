@@ -52,4 +52,17 @@ describe("POST /api/bookings", () => {
     const saved = await Booking.findById(res.body.booking.id);
     expect(saved.user.toString()).toBe(USER_ID);
   });
+
+  it("returns 401 when not logged in, and books nothing", async () => {
+    const event = await createEvent();
+
+    const res = await request(app)
+      .post("/api/bookings")
+      .send({ eventId: event._id.toString(), tickets: 3 });
+
+    expect(res.statusCode).toBe(401);
+    expect(res.body.error.code).toBe("UNAUTHORIZED");
+    expect((await Event.findById(event._id)).seatsAvailable).toBe(200);
+    expect(await Booking.countDocuments()).toBe(0);
+  });
 });
