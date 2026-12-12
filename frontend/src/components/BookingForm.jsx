@@ -3,26 +3,38 @@ import { Link } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../AuthContext";
 import { formatPrice } from "../format";
-import { buttonClass, inputBase } from "../styles";
+import { buttonClass, secondaryButtonClass } from "../styles";
 import { useToast } from "../ToastContext";
 
-// The "book tickets" part of an event card.
+const stepButton =
+  "flex h-10 w-10 items-center justify-center text-lg font-semibold text-slate-600 transition hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent";
+
+// The "book tickets" part of an event card: a − / + ticket counter and a Book button.
 // The backend checks everything again (seats, whole number, event not started);
 // the checks here only give quicker feedback.
 export default function BookingForm({ event, onBooked }) {
   const { user } = useAuth();
-  const [tickets, setTickets] = useState(1);
   const toast = useToast();
+  const [tickets, setTickets] = useState(1);
   const [busy, setBusy] = useState(false);
 
   if (!user) {
     return (
-      <p className="text-sm text-slate-600">
-        <Link to="/login" className="text-indigo-600 hover:underline">Log in</Link> to book tickets.
-      </p>
+      <Link to="/login" className={`${secondaryButtonClass} mt-1 w-full`}>
+        Log in to book
+      </Link>
     );
   }
-  if (event.seatsAvailable === 0) return null;
+  if (event.seatsAvailable === 0) {
+    return (
+      <button disabled className={`${secondaryButtonClass} mt-1 w-full cursor-not-allowed opacity-60`}>
+        Sold out
+      </button>
+    );
+  }
+
+  const count = Number(tickets) || 0;
+  const max = event.seatsAvailable;
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -30,7 +42,7 @@ export default function BookingForm({ event, onBooked }) {
     try {
       const { booking } = await api("/bookings", {
         method: "POST",
-        body: { eventId: event.id, tickets: Number(tickets) },
+        body: { eventId: event.id, tickets: count },
       });
       toast.success(`Booked ${booking.tickets} ticket(s) for ${event.name}, total ${formatPrice(booking.totalPrice)}.`);
       onBooked(event.id, booking.tickets);
@@ -43,27 +55,29 @@ export default function BookingForm({ event, onBooked }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-2 space-y-2 border-t pt-3">
-      <div className="flex items-center gap-2">
-        <label className="text-sm" htmlFor={`tickets-${event.id}`}>Tickets</label>
+    <form onSubmit={handleSubmit} className="mt-1 flex items-center gap-3 border-t border-slate-100 pt-4">
+      <div className="flex items-center overflow-hidden rounded-xl border border-slate-200">
+        <button type="button" onClick={() => setTickets(Math.max(1, count - 1))} disabled={count <= 1} className={stepButton} aria-label="One ticket less">
+          −
+        </button>
         <input
-          id={`tickets-${event.id}`}
           type="number"
           min={1}
-          max={event.seatsAvailable}
+          max={max}
           step={1}
           value={tickets}
           onChange={(e) => setTickets(e.target.value)}
-          className={`${inputBase} w-20`}
+          aria-label={`Tickets for ${event.name}`}
+          className="h-10 w-10 [appearance:textfield] border-x border-slate-200 text-center font-semibold text-slate-900 focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
           required
         />
-        <span className="whitespace-nowrap text-sm text-slate-600">
-          Total: {formatPrice(event.ticketPrice * (Number(tickets) || 0))}
-        </span>
-        <button disabled={busy} className={`${buttonClass} ml-auto`}>
-          {busy ? "Booking..." : "Book"}
+        <button type="button" onClick={() => setTickets(Math.min(max, count + 1))} disabled={count >= max} className={stepButton} aria-label="One ticket more">
+          +
         </button>
       </div>
+      <button disabled={busy || count < 1 || count > max} className={`${buttonClass} flex-1 px-3 text-sm whitespace-nowrap`}>
+        {busy ? "Booking..." : `Book · ${formatPrice(event.ticketPrice * count)}`}
+      </button>
     </form>
   );
 }
