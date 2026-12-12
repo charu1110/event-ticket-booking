@@ -305,4 +305,21 @@ describe("PATCH /api/bookings/:id/cancel", () => {
     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
     expect((await Event.findById(event._id)).seatsAvailable).toBe(200);
   });
+
+  it("returns 409 when the event has already started, and changes nothing", async () => {
+    const event = await createEvent({
+      seatsAvailable: 198,
+      dateTime: new Date(Date.now() - 60 * 1000),
+    });
+    const booking = await createBooking(event);
+
+    const res = await cancel(booking._id);
+
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({
+      error: { code: "EVENT_STARTED", message: "This event has already started" },
+    });
+    expect((await Booking.findById(booking._id)).status).toBe("confirmed");
+    expect((await Event.findById(event._id)).seatsAvailable).toBe(198);
+  });
 });
