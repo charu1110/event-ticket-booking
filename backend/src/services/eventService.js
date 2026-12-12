@@ -78,16 +78,19 @@ async function update(id, data) {
     ticketPrice,
     seatsAvailable,
   } = data;
+
+  // Is this code used by a DIFFERENT event? ($ne = "not equal", so we skip this event itself)
+  // Checked BEFORE writing, so a rejected update never changes anything.
+  const taken = await Event.findOne({ eventCode, _id: { $ne: id } });
+  if (taken) {
+    throw new AppError(409, "EVENT_CODE_TAKEN", "Event code already exists");
+  }
+
   const event = await Event.findByIdAndUpdate(
     id,
     { eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable },
     { returnDocument: "after", runValidators: true }, // return the updated version
   );
-  // Is this code used by a DIFFERENT event? ($ne = "not equal", so we skip this event itself)
-  const taken = await Event.findOne({ eventCode, _id: { $ne: id } });
-  if (taken) {
-    throw new AppError(409, "EVENT_CODE_TAKEN", "Event code already exists");
-  }
   return toPublicEvent(event);
 }
 
