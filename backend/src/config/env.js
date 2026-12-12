@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ quiet: true }); // quiet: no "injected env" log line
 
 // All environment variables are read here, in one place.
 const env = {
