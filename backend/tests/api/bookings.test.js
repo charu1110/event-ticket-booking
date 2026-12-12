@@ -84,4 +84,39 @@ describe("POST /api/bookings", () => {
     const saved = await Booking.findById(res.body.booking.id);
     expect(saved.totalPrice).toBe(3000);
   });
+  it.each([
+    ["zero", 0],
+    ["negative", -1],
+    ["a decimal", 1.5],
+    ["text", "abc"],
+    ["missing", undefined],
+  ])("returns 400 when tickets is %s", async (_label, tickets) => {
+    const event = await createEvent({ seatsAvailable: 10 });
+
+    const res = await request(app)
+      .post("/api/bookings")
+      .set("Authorization", `Bearer ${tokenFor("user")}`)
+      .send({ eventId: event._id.toString(), tickets });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("VALIDATION_ERROR");
+    const after = await Event.findById(event._id);
+    expect(after.seatsAvailable).toBe(10); // seats unchanged
+    expect(await Booking.countDocuments()).toBe(0); // nothing saved
+  });
+
+  it("returns 409 when there are not enough seats", async () => {
+    const event = await createEvent({ seatsAvailable: 2 });
+
+    const res = await request(app)
+      .post("/api/bookings")
+      .set("Authorization", `Bearer ${tokenFor("user")}`)
+      .send({ eventId: event._id.toString(), tickets: 3 });
+
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe("NOT_ENOUGH_SEATS");
+    const after = await Event.findById(event._id);
+    expect(after.seatsAvailable).toBe(2);
+    expect(await Booking.countDocuments()).toBe(0);
+  });
 });
