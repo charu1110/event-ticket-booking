@@ -184,3 +184,61 @@ describe("GET /api/events/:id", () => {
     expect(res.body.error.code).toBe("EVENT_NOT_FOUND");
   });
 });
+
+describe("PUT /api/events/:id", () => {
+  const updatedEvent = {
+    eventCode: "ROCK2027",
+    name: "Rock Night: Encore",
+    venue: "Grand Hall",
+    category: "concert",
+    dateTime: new Date(Date.now() + 45 * DAY).toISOString(),
+    ticketPrice: 1800,
+    seatsAvailable: 150,
+  };
+
+  it("lets an admin replace an event and returns the updated event", async () => {
+    const saved = await Event.create(validEvent);
+
+    const res = await request(app)
+      .put(`/api/events/${saved._id}`)
+      .set("Authorization", `Bearer ${tokenFor("admin")}`)
+      .send(updatedEvent);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.event).toEqual({ id: saved._id.toString(), ...updatedEvent });
+
+    // The change is really saved, not just echoed back.
+    const inDb = await Event.findById(saved._id);
+    expect(inDb.name).toBe("Rock Night: Encore");
+    expect(inDb.seatsAvailable).toBe(150);
+  });
+
+  it("returns 401 without a token and 403 for a normal user", async () => {
+    const saved = await Event.create(validEvent);
+
+    const noToken = await request(app)
+      .put(`/api/events/${saved._id}`)
+      .send(updatedEvent);
+    const asUser = await request(app)
+      .put(`/api/events/${saved._id}`)
+      .set("Authorization", `Bearer ${tokenFor("user")}`)
+      .send(updatedEvent);
+
+    expect(noToken.statusCode).toBe(401);
+    expect(asUser.statusCode).toBe(403);
+    expect((await Event.findById(saved._id)).name).toBe(validEvent.name);
+  });
+
+  it("uses the same validation as create (400) and leaves the event unchanged", async () => {
+    const saved = await Event.create(validEvent);
+
+    const res = await request(app)
+      .put(`/api/events/${saved._id}`)
+      .set("Authorization", `Bearer ${tokenFor("admin")}`)
+      .send({ ...updatedEvent, ticketPrice: -5 });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body.error.code).toBe("VALIDATION_ERROR");
+    expect((await Event.findById(saved._id)).ticketPrice).toBe(validEvent.ticketPrice);
+  });
+});
