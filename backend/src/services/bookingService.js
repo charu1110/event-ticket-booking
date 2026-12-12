@@ -23,6 +23,11 @@ async function create({ userId, eventId, tickets }) {
     { returnDocument: "after" },
   );
   if (!event) {
+    // The update matched nothing. Find out why, so the error is clear.
+    const exists = await Event.exists({ _id: eventId });
+    if (!exists) {
+      throw new AppError(404, "EVENT_NOT_FOUND", "Event not found");
+    }
     throw new AppError(409, "NOT_ENOUGH_SEATS", "Not enough seats available");
   }
 
