@@ -6,7 +6,7 @@ const AppError = require("../utils/AppError");
 function toPublicBooking(booking) {
   return {
     id: booking._id.toString(),
-    eventId: booking.event.toString(),
+    eventId: booking.event ? booking.event.toString() : null,
     tickets: booking.tickets,
     totalPrice: booking.totalPrice,
     status: booking.status,
@@ -49,4 +49,21 @@ async function create({ userId, eventId, tickets }) {
   return toPublicBooking(booking);
 }
 
-module.exports = { create };
+// The logged-in user's bookings, newest first, with a short summary of each event.
+async function listMine(userId) {
+  const bookings = await Booking.find({ user: userId })
+    .sort({ bookedAt: -1 })
+    .populate("event"); // replace the event id with the event document
+
+  return bookings.map((booking) => {
+    const event = booking.event; // null if the event was deleted later
+    return {
+      ...toPublicBooking({ ...booking.toObject(), event: event ? event._id : null }),
+      event: event
+        ? { id: event._id.toString(), name: event.name, venue: event.venue, dateTime: event.dateTime }
+        : null,
+    };
+  });
+}
+
+module.exports = { create, listMine };

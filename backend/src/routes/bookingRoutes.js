@@ -15,4 +15,6 @@ router.post(
   bookingController.create,
 );
 
+router.get("/me", authenticate, bookingController.listMine);
+
 module.exports = router;

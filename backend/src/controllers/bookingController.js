@@ -9,4 +9,9 @@ async function create(req, res) {
   res.status(201).json({ booking });
 }
 
-module.exports = { create };
+async function listMine(req, res) {
+  const bookings = await bookingService.listMine(req.user.id);
+  res.status(200).json({ bookings });
+}
+
+module.exports = { create, listMine };
