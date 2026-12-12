@@ -146,4 +146,20 @@ describe("POST /api/bookings", () => {
     expect(res.body.error.code).toBe("EVENT_NOT_FOUND");
     expect(await Booking.countDocuments()).toBe(0);
   });
+
+  it("returns 409 when the event has already started, and takes no seats", async () => {
+    const event = await createEvent({ dateTime: new Date(Date.now() - 60 * 1000) });
+
+    const res = await request(app)
+      .post("/api/bookings")
+      .set("Authorization", `Bearer ${tokenFor("user")}`)
+      .send({ eventId: event._id.toString(), tickets: 2 });
+
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({
+      error: { code: "EVENT_STARTED", message: "This event has already started" },
+    });
+    expect((await Event.findById(event._id)).seatsAvailable).toBe(200);
+    expect(await Booking.countDocuments()).toBe(0);
+  });
 });
