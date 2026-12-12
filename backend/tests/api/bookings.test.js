@@ -223,3 +223,47 @@ describe("GET /api/bookings/me", () => {
     expect(res.status).toBe(401);
   });
 });
+
+describe("PATCH /api/bookings/:id/cancel", () => {
+  const cancel = (bookingId, userId) =>
+    request(app)
+      .patch(`/api/bookings/${bookingId}/cancel`)
+      .set("Authorization", `Bearer ${tokenFor("user", userId)}`);
+
+  it("cancels my booking and gives the seats back", async () => {
+    // 198 left because this booking already holds 2 of the 200 seats.
+    const event = await createEvent({ seatsAvailable: 198 });
+    const booking = await createBooking(event);
+
+    const res = await cancel(booking._id);
+
+    expect(res.status).toBe(200);
+    expect(res.body.booking).toMatchObject({
+      id: booking._id.toString(),
+      status: "cancelled",
+      tickets: 2,
+    });
+    expect((await Booking.findById(booking._id)).status).toBe("cancelled");
+    expect((await Event.findById(event._id)).seatsAvailable).toBe(200);
+  });
+
+  it.each([
+    ["an unknown id", "000000000000000000000000"],
+    ["a malformed id", "abc"],
+  ])("returns 404 for %s", async (_label, id) => {
+    const res = await cancel(id);
+
+    expect(res.status).toBe(404);
+    expect(res.body.error.code).toBe("BOOKING_NOT_FOUND");
+  });
+
+  it("returns 401 when not logged in", async () => {
+    const event = await createEvent();
+    const booking = await createBooking(event);
+
+    const res = await request(app).patch(`/api/bookings/${booking._id}/cancel`);
+
+    expect(res.status).toBe(401);
+    expect((await Booking.findById(booking._id)).status).toBe("confirmed");
+  });
+});
