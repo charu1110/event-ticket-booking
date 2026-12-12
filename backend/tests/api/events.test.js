@@ -129,3 +129,25 @@ describe("POST /api/events", () => {
     expect(await Event.countDocuments()).toBe(1);
   });
 });
+
+describe("GET /api/events", () => {
+  it("returns only upcoming events, soonest first, without needing a token", async () => {
+    // Saved straight to the database, because the API refuses past dates.
+    await Event.create([
+      { ...validEvent, eventCode: "LATER", dateTime: new Date(Date.now() + 60 * DAY) },
+      { ...validEvent, eventCode: "PAST", dateTime: new Date(Date.now() - DAY) },
+      { ...validEvent, eventCode: "SOON", dateTime: new Date(Date.now() + 10 * DAY) },
+    ]);
+
+    const res = await request(app).get("/api/events");
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.events.map((e) => e.eventCode)).toEqual(["SOON", "LATER"]);
+    expect(res.body.events[0]).toEqual({
+      id: expect.any(String),
+      ...validEvent,
+      eventCode: "SOON",
+      dateTime: expect.any(String),
+    });
+  });
+});
