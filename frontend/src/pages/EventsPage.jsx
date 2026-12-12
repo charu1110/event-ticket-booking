@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import Alert from "../components/Alert";
+import BookingForm from "../components/BookingForm";
 import EventCard from "../components/EventCard";
 import { CATEGORIES } from "../format";
-import { buttonClass, inputClass } from "../styles";
+import { buttonClass, inputBase } from "../styles";
 
 export default function EventsPage() {
   const [events, setEvents] = useState([]);
@@ -28,6 +29,13 @@ export default function EventsPage() {
       .finally(() => setLoading(false));
   }, [filters]);
 
+  // After a booking, lower that event's seats on screen (the backend already did it).
+  function handleBooked(eventId, tickets) {
+    setEvents((list) =>
+      list.map((ev) => (ev.id === eventId ? { ...ev, seatsAvailable: ev.seatsAvailable - tickets } : ev)),
+    );
+  }
+
   function handleSearch(e) {
     e.preventDefault();
     setFilters({ ...filters, q: search.trim() });
@@ -42,12 +50,12 @@ export default function EventsPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by name or venue"
-          className={`${inputClass} max-w-xs`}
+          className={`${inputBase} w-full max-w-xs`}
         />
         <select
           value={filters.category}
           onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-          className={`${inputClass} max-w-[12rem] capitalize`}
+          className={`${inputBase} capitalize`}
         >
           <option value="">All categories</option>
           {CATEGORIES.map((c) => (
@@ -67,7 +75,9 @@ export default function EventsPage() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         {events.map((event) => (
-          <EventCard key={event.id} event={event} />
+          <EventCard key={event.id} event={event}>
+            <BookingForm event={event} onBooked={handleBooked} />
+          </EventCard>
         ))}
       </div>
     </section>
