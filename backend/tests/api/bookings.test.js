@@ -230,6 +230,7 @@ describe("GET /api/bookings/me", () => {
       id: event._id.toString(),
       name: "Rock Night",
       venue: "City Arena",
+      category: "concert",
       dateTime: event.dateTime.toISOString(),
     });
   });
