@@ -3,13 +3,13 @@ import { api } from "../api";
 import Alert from "../components/Alert";
 import BookingForm from "../components/BookingForm";
 import EventCard from "../components/EventCard";
-import { CATEGORIES } from "../categories";
-import { buttonClass, inputBase } from "../styles";
+import Hero from "../components/Hero";
+import { categoryStyle } from "../categories";
+import { pageClass } from "../styles";
 
 export default function EventsPage() {
   const [events, setEvents] = useState([]);
-  const [search, setSearch] = useState(""); // what is typed in the box
-  const [filters, setFilters] = useState({ q: "", category: "" }); // what we searched for
+  const [filters, setFilters] = useState({ q: "", category: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -29,57 +29,62 @@ export default function EventsPage() {
       .finally(() => setLoading(false));
   }, [filters]);
 
-  // After a booking, lower that event's seats on screen (the backend already did it).
+  // After a booking, update that event's seats on screen (the backend already did it).
   function handleBooked(eventId, tickets) {
     setEvents((list) =>
-      list.map((ev) => (ev.id === eventId ? { ...ev, seatsAvailable: ev.seatsAvailable - tickets } : ev)),
+      list.map((ev) =>
+        ev.id === eventId
+          ? { ...ev, seatsAvailable: ev.seatsAvailable - tickets, ticketsSold: (ev.ticketsSold ?? 0) + tickets }
+          : ev,
+      ),
     );
   }
 
-  function handleSearch(e) {
-    e.preventDefault();
-    setFilters({ ...filters, q: search.trim() });
-  }
+  const title = filters.category ? categoryStyle(filters.category).label : "Upcoming events";
 
   return (
-    <section className="space-y-6">
-      <h1 className="text-2xl font-bold">Upcoming events</h1>
+    <>
+      <Hero
+        category={filters.category}
+        onSearch={(q) => setFilters({ ...filters, q })}
+        onCategory={(category) => setFilters({ ...filters, category })}
+      />
 
-      <form onSubmit={handleSearch} className="flex flex-wrap gap-3">
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by name or venue"
-          className={`${inputBase} w-full max-w-xs`}
-        />
-        <select
-          value={filters.category}
-          onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-          className={`${inputBase} capitalize`}
-        >
-          <option value="">All categories</option>
-          {CATEGORIES.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-        <button className={buttonClass}>Search</button>
-      </form>
+      <section className={pageClass}>
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h2>
+            {filters.q && (
+              <p className="mt-1 text-sm text-slate-500">
+                Results for “{filters.q}” ·{" "}
+                <button onClick={() => setFilters({ ...filters, q: "" })} className="font-medium text-violet-600 hover:underline">
+                  clear search
+                </button>
+              </p>
+            )}
+          </div>
+          {!loading && !error && (
+            <p className="text-sm text-slate-500">
+              {events.length} {events.length === 1 ? "event" : "events"}
+            </p>
+          )}
+        </div>
 
-      <Alert>{error}</Alert>
-      {loading && <p className="text-slate-500">Loading...</p>}
-      {!loading && !error && events.length === 0 && (
-        <p className="text-slate-500">No upcoming events match your search.</p>
-      )}
+        <Alert>{error}</Alert>
+        {loading && <p className="text-slate-500">Loading...</p>}
+        {!loading && !error && events.length === 0 && (
+          <p className="text-slate-500">No upcoming events match your search.</p>
+        )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {events.map((event) => (
-          <EventCard key={event.id} event={event}>
-            <BookingForm event={event} onBooked={handleBooked} />
-          </EventCard>
-        ))}
-      </div>
-    </section>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {!loading &&
+            events.map((event) => (
+              <EventCard key={event.id} event={event}>
+                <BookingForm event={event} onBooked={handleBooked} />
+              </EventCard>
+            ))}
+        </div>
+      </section>
+    </>
   );
 }

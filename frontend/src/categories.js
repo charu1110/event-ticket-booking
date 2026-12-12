@@ -2,6 +2,7 @@
 // Tailwind only keeps classes it can find written out in full, so every class is spelled out here.
 export const CATEGORY_STYLES = {
   concert: {
+    name: "Concert",
     label: "Concerts",
     icon: "🎸",
     gradient: "bg-linear-to-br from-fuchsia-500 via-pink-500 to-rose-500",
@@ -11,6 +12,7 @@ export const CATEGORY_STYLES = {
     soft: "bg-fuchsia-50",
   },
   conference: {
+    name: "Conference",
     label: "Conferences",
     icon: "🎤",
     gradient: "bg-linear-to-br from-sky-500 via-blue-500 to-indigo-600",
@@ -20,6 +22,7 @@ export const CATEGORY_STYLES = {
     soft: "bg-sky-50",
   },
   sports: {
+    name: "Sports",
     label: "Sports",
     icon: "🏆",
     gradient: "bg-linear-to-br from-emerald-500 via-green-500 to-teal-600",
@@ -29,6 +32,7 @@ export const CATEGORY_STYLES = {
     soft: "bg-emerald-50",
   },
   theatre: {
+    name: "Theatre",
     label: "Theatre",
     icon: "🎭",
     gradient: "bg-linear-to-br from-amber-400 via-orange-500 to-red-500",
