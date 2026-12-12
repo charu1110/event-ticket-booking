@@ -16,6 +16,18 @@ function toPublicEvent(event) {
   };
 }
 
+// The one "not found" error for events, so the code and message never drift apart.
+function eventNotFound() {
+  return new AppError(404, "EVENT_NOT_FOUND", "Event not found");
+}
+
+// "abc" is not a real MongoDB id, so a query with it would crash (500). Treat it as not found.
+function assertValidId(id) {
+  if (!mongoose.isValidObjectId(id)) {
+    throw eventNotFound();
+  }
+}
+
 // Only these fields may be saved from a request body (nothing else sneaks in).
 function pickEventFields(data) {
   const { eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable } = data;
@@ -44,23 +56,17 @@ async function listUpcoming() {
 }
 
 async function getById(id) {
-  // "abc" is not a real MongoDB id, so findById would crash (500). Stop early with a 404.
-  if (!mongoose.isValidObjectId(id)) {
-    throw new AppError(404, "EVENT_NOT_FOUND", "Event not found");
-  }
-
+  assertValidId(id);
   const event = await Event.findById(id);
   if (!event) {
-    throw new AppError(404, "EVENT_NOT_FOUND", "Event not found");
+    throw eventNotFound();
   }
   return toPublicEvent(event);
 }
 
 // PUT replaces the whole event with the (already validated) fields.
 async function update(id, data) {
-  if (!mongoose.isValidObjectId(id)) {
-    throw new AppError(404, "EVENT_NOT_FOUND", "Event not found");
-  }
+  assertValidId(id);
   const fields = pickEventFields(data);
 
   // Is this code used by a DIFFERENT event? ($ne = "not equal", so we skip this event itself)
@@ -76,19 +82,17 @@ async function update(id, data) {
     { returnDocument: "after", runValidators: true }, // return the updated version
   );
   if (!event) {
-    throw new AppError(404, "EVENT_NOT_FOUND", "Event not found");
+    throw eventNotFound();
   }
   return toPublicEvent(event);
 }
 
 // Named "remove" because "delete" is a reserved word in JavaScript.
 async function remove(id) {
-  if (!mongoose.isValidObjectId(id)) {
-    throw new AppError(404, "EVENT_NOT_FOUND", "Event not found");
-  }
+  assertValidId(id);
   const event = await Event.findByIdAndDelete(id);
   if (!event) {
-    throw new AppError(404, "EVENT_NOT_FOUND", "Event not found");
+    throw eventNotFound();
   }
 }
 
