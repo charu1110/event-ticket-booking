@@ -266,4 +266,18 @@ describe("PATCH /api/bookings/:id/cancel", () => {
     expect(res.status).toBe(401);
     expect((await Booking.findById(booking._id)).status).toBe("confirmed");
   });
+
+  it("returns 403 when someone else tries to cancel my booking, and changes nothing", async () => {
+    const event = await createEvent({ seatsAvailable: 198 });
+    const booking = await createBooking(event); // belongs to USER_ID
+
+    const res = await cancel(booking._id, OTHER_USER_ID);
+
+    expect(res.status).toBe(403);
+    expect(res.body).toEqual({
+      error: { code: "FORBIDDEN", message: "You can only cancel your own bookings" },
+    });
+    expect((await Booking.findById(booking._id)).status).toBe("confirmed");
+    expect((await Event.findById(event._id)).seatsAvailable).toBe(198);
+  });
 });
