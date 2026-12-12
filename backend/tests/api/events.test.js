@@ -164,6 +164,36 @@ describe("GET /api/events", () => {
   });
 });
 
+describe("GET /api/events search", () => {
+  const inDays = (n) => new Date(Date.now() + n * DAY);
+
+  beforeEach(async () => {
+    await Event.create([
+      { ...validEvent, eventCode: "ROCK1", name: "Rock Night", venue: "City Arena", category: "concert", dateTime: inDays(10) },
+      { ...validEvent, eventCode: "JAZZ1", name: "Jazz Evening", venue: "Rockport Hall", category: "concert", dateTime: inDays(20) },
+      { ...validEvent, eventCode: "TECH1", name: "Tech Summit", venue: "Expo Centre", category: "conference", dateTime: inDays(30) },
+      { ...validEvent, eventCode: "FOOT1", name: "Football Final", venue: "National Stadium", category: "sports", dateTime: inDays(40) },
+      { ...validEvent, eventCode: "OLDROCK", name: "Old Rock Show", venue: "City Arena", category: "concert", dateTime: inDays(-1) },
+    ]);
+  });
+
+  const codes = (res) => res.body.events.map((e) => e.eventCode);
+
+  it("matches q against name or venue, partial and case-insensitive (upcoming only)", async () => {
+    const res = await request(app).get("/api/events").query({ q: "ROCK" });
+
+    expect(res.statusCode).toBe(200);
+    expect(codes(res)).toEqual(["ROCK1", "JAZZ1"]);
+  });
+
+  it("treats q as plain text, not as a pattern", async () => {
+    const res = await request(app).get("/api/events").query({ q: ".*" });
+
+    expect(res.statusCode).toBe(200);
+    expect(codes(res)).toEqual([]);
+  });
+});
+
 describe("GET /api/events/:id", () => {
   it("returns the event when the id exists", async () => {
     const saved = await Event.create(validEvent);
