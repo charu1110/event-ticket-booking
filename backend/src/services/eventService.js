@@ -1,4 +1,5 @@
 const Event = require("../models/Event");
+const Booking = require("../models/Booking");
 const AppError = require("../utils/AppError");
 const mongoose = require("mongoose");
 
@@ -110,6 +111,17 @@ async function update(id, data) {
 // Named "remove" because "delete" is a reserved word in JavaScript.
 async function remove(id) {
   assertValidId(id);
+
+  // Don't delete an event people still hold tickets for.
+  const hasBookings = await Booking.exists({ event: id, status: "confirmed" });
+  if (hasBookings) {
+    throw new AppError(
+      409,
+      "EVENT_HAS_BOOKINGS",
+      "Cannot delete an event that has confirmed bookings",
+    );
+  }
+
   const event = await Event.findByIdAndDelete(id);
   if (!event) {
     throw eventNotFound();
