@@ -3,7 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import { useToast } from "../ToastContext";
 import Alert from "../components/Alert";
-import { buttonClass, cardClass, inputClass } from "../styles";
+import AuthLayout from "../components/AuthLayout";
+import { buttonClass, inputClass, labelClass } from "../styles";
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -34,27 +35,31 @@ export default function RegisterPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className={`${cardClass} mx-auto max-w-sm space-y-4`}>
-      <h1 className="text-xl font-bold">Create an account</h1>
-      <Alert>{error}</Alert>
-      <label className="block">
-        <span className="text-sm">Name</span>
-        <input name="name" value={form.name} onChange={handleChange} className={inputClass} required />
-      </label>
-      <label className="block">
-        <span className="text-sm">Email</span>
-        <input name="email" type="email" value={form.email} onChange={handleChange} className={inputClass} required />
-      </label>
-      <label className="block">
-        <span className="text-sm">Password (at least 8 characters)</span>
-        <input name="password" type="password" value={form.password} onChange={handleChange} className={inputClass} minLength={8} required />
-      </label>
-      <button disabled={busy} className={`${buttonClass} w-full`}>
-        {busy ? "Creating..." : "Register"}
-      </button>
-      <p className="text-sm text-slate-600">
-        Already registered? <Link to="/login" className="text-indigo-600 hover:underline">Log in</Link>
-      </p>
-    </form>
+    <AuthLayout title="Create your account" subtitle="It takes less than a minute, and then you can book.">
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <Alert>{error}</Alert>
+        <label className="block">
+          <span className={labelClass}>Name</span>
+          <input name="name" value={form.name} onChange={handleChange} className={inputClass} placeholder="Priya Sharma" autoComplete="name" required />
+        </label>
+        <label className="block">
+          <span className={labelClass}>Email</span>
+          <input name="email" type="email" value={form.email} onChange={handleChange} className={inputClass} placeholder="you@example.com" autoComplete="email" required />
+        </label>
+        <label className="block">
+          <span className={labelClass}>Password</span>
+          <input name="password" type="password" value={form.password} onChange={handleChange} className={inputClass} placeholder="At least 8 characters" autoComplete="new-password" minLength={8} required />
+        </label>
+        <button disabled={busy} className={`${buttonClass} w-full py-3`}>
+          {busy ? "Creating..." : "Create account"}
+        </button>
+        <p className="text-center text-sm text-slate-600">
+          Already have an account?{" "}
+          <Link to="/login" className="font-semibold text-violet-600 hover:underline">
+            Log in
+          </Link>
+        </p>
+      </form>
+    </AuthLayout>
   );
 }
