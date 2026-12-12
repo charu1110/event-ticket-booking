@@ -134,9 +134,21 @@ describe("GET /api/events", () => {
   it("returns only upcoming events, soonest first, without needing a token", async () => {
     // Saved straight to the database, because the API refuses past dates.
     await Event.create([
-      { ...validEvent, eventCode: "LATER", dateTime: new Date(Date.now() + 60 * DAY) },
-      { ...validEvent, eventCode: "PAST", dateTime: new Date(Date.now() - DAY) },
-      { ...validEvent, eventCode: "SOON", dateTime: new Date(Date.now() + 10 * DAY) },
+      {
+        ...validEvent,
+        eventCode: "LATER",
+        dateTime: new Date(Date.now() + 60 * DAY),
+      },
+      {
+        ...validEvent,
+        eventCode: "PAST",
+        dateTime: new Date(Date.now() - DAY),
+      },
+      {
+        ...validEvent,
+        eventCode: "SOON",
+        dateTime: new Date(Date.now() + 10 * DAY),
+      },
     ]);
 
     const res = await request(app).get("/api/events");
@@ -149,5 +161,26 @@ describe("GET /api/events", () => {
       eventCode: "SOON",
       dateTime: expect.any(String),
     });
+  });
+});
+
+describe("GET /api/events/:id", () => {
+  it("returns the event when the id exists", async () => {
+    const saved = await Event.create(validEvent);
+
+    const res = await request(app).get(`/api/events/${saved._id}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.event.eventCode).toBe(validEvent.eventCode);
+  });
+
+  it.each([
+    ["an unknown id", "000000000000000000000000"],
+    ["a malformed id", "abc"],
+  ])("returns 404 for %s", async (_label, id) => {
+    const res = await request(app).get(`/api/events/${id}`);
+
+    expect(res.status).toBe(404);
+    expect(res.body.error.code).toBe("EVENT_NOT_FOUND");
   });
 });
