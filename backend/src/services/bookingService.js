@@ -7,6 +7,7 @@ function toPublicBooking(booking) {
     id: booking._id.toString(),
     eventId: booking.event.toString(),
     tickets: booking.tickets,
+    totalPrice: booking.totalPrice,
     status: booking.status,
     bookedAt: booking.bookedAt,
   };
@@ -15,9 +16,17 @@ function toPublicBooking(booking) {
 async function create({ userId, eventId, tickets }) {
   // Take the seats in ONE database step ($inc), so two requests can't both
   // read the same number and overwrite each other.
-  await Event.findByIdAndUpdate(eventId, { $inc: { seatsAvailable: -tickets } });
+  const event = await Event.findByIdAndUpdate(eventId, {
+    $inc: { seatsAvailable: -tickets },
+  });
 
-  const booking = await Booking.create({ user: userId, event: eventId, tickets });
+  // Price is copied now, so later price changes don't affect this booking.
+  const booking = await Booking.create({
+    user: userId,
+    event: eventId,
+    tickets,
+    totalPrice: event.ticketPrice * tickets,
+  });
   return toPublicBooking(booking);
 }
 

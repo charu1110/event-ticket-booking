@@ -4,6 +4,8 @@ const bookingSchema = new mongoose.Schema({
   user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   event: { type: mongoose.Schema.Types.ObjectId, ref: "Event", required: true },
   tickets: { type: Number, required: true },
+  // Saved once at booking time; never recalculated if the event price changes.
+  totalPrice: { type: Number, required: true },
   status: {
     type: String,
     enum: ["confirmed", "cancelled"],
