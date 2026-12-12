@@ -225,6 +225,22 @@ describe("GET /api/events search", () => {
 
     expect(codes(res)).toEqual(["ROCK1"]);
   });
+
+  it.each([
+    [
+      "the category is unknown",
+      "category=opera",
+      "Category must be one of: concert, conference, sports, theatre",
+    ],
+    ["from is not a date", "from=not-a-date", "From must be a valid date"],
+    ["to is not a date", "to=not-a-date", "To must be a valid date"],
+    ["q is sent more than once", "q=a&q=b", "Search text must be a single value"],
+  ])("returns 400 when %s", async (_case, queryString, message) => {
+    const res = await request(app).get(`/api/events?${queryString}`);
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toEqual({ error: { code: "VALIDATION_ERROR", message } });
+  });
 });
 
 describe("GET /api/events/:id", () => {
