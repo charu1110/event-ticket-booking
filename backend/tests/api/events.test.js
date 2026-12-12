@@ -273,4 +273,18 @@ describe("PUT /api/events/:id", () => {
     expect(res.status).toBe(200);
     expect(res.body.event.name).toBe("New name");
   });
+
+  it.each([
+    ["an unknown id", "000000000000000000000000"],
+    ["a malformed id", "abc"],
+  ])("returns 404 when updating %s", async (_label, id) => {
+    const res = await request(app)
+      .put(`/api/events/${id}`)
+      .set("Authorization", `Bearer ${tokenFor("admin")}`)
+      .send(updatedEvent);
+
+    expect(res.statusCode).toBe(404);
+    expect(res.body.error.code).toBe("EVENT_NOT_FOUND");
+    expect(await Event.countDocuments()).toBe(0);
+  });
 });
