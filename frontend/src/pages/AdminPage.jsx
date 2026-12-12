@@ -121,11 +121,11 @@ export default function AdminPage() {
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wide text-slate-500 uppercase">
               <tr>
-                <th className="px-5 py-3">Event</th>
-                <th className="hidden px-5 py-3 md:table-cell">Date</th>
-                <th className="hidden px-5 py-3 sm:table-cell">Price</th>
-                <th className="hidden w-48 px-5 py-3 lg:table-cell">Seats</th>
-                <th className="px-5 py-3 text-right">Actions</th>
+                <th className="px-3 py-3 sm:px-5">Event</th>
+                <th className="hidden px-3 py-3 sm:px-5 md:table-cell">Date</th>
+                <th className="hidden px-3 py-3 sm:px-5 sm:table-cell">Price</th>
+                <th className="hidden w-48 px-3 py-3 sm:px-5 lg:table-cell">Seats</th>
+                <th className="px-3 py-3 sm:px-5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -133,7 +133,7 @@ export default function AdminPage() {
                 const style = categoryStyle(event.category);
                 return (
                   <tr key={event.id} className={editing?.id === event.id ? "bg-violet-50/60" : "hover:bg-slate-50"}>
-                    <td className="px-5 py-4">
+                    <td className="px-3 py-4 sm:px-5">
                       <div className="flex items-center gap-3">
                         <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl ${style.gradient}`}>
                           {style.icon}
@@ -144,16 +144,16 @@ export default function AdminPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="hidden px-5 py-4 text-slate-600 md:table-cell">{formatDate(event.dateTime)}</td>
-                    <td className="hidden px-5 py-4 font-semibold text-slate-900 sm:table-cell">{formatPrice(event.ticketPrice)}</td>
-                    <td className="hidden px-5 py-4 lg:table-cell">
+                    <td className="hidden px-3 py-4 sm:px-5 text-slate-600 md:table-cell">{formatDate(event.dateTime)}</td>
+                    <td className="hidden px-3 py-4 sm:px-5 font-semibold text-slate-900 sm:table-cell">{formatPrice(event.ticketPrice)}</td>
+                    <td className="hidden px-3 py-4 sm:px-5 lg:table-cell">
                       <SeatsBar left={event.seatsAvailable} sold={event.ticketsSold ?? 0} compact />
                     </td>
-                    <td className="px-5 py-4 text-right whitespace-nowrap">
-                      <button onClick={() => openEdit(event)} className="rounded-lg px-3 py-1.5 font-medium text-violet-700 hover:bg-violet-50">
+                    <td className="px-3 py-4 sm:px-5 text-right whitespace-nowrap">
+                      <button onClick={() => openEdit(event)} className="rounded-lg px-2 py-1.5 font-medium sm:px-3 text-violet-700 hover:bg-violet-50">
                         Edit
                       </button>
-                      <button onClick={() => handleDelete(event)} className="rounded-lg px-3 py-1.5 font-medium text-red-600 hover:bg-red-50">
+                      <button onClick={() => handleDelete(event)} className="rounded-lg px-2 py-1.5 font-medium sm:px-3 text-red-600 hover:bg-red-50">
                         Delete
                       </button>
                     </td>

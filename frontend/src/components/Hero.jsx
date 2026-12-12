@@ -52,7 +52,7 @@ export default function Hero({ query, category, onSearch, onCategory }) {
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Search events or venues, e.g. Mumbai"
+            placeholder="Search events or cities"
             aria-label="Search events or venues"
             className="min-w-0 flex-1 bg-transparent py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none"
           />
