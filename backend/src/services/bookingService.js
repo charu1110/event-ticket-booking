@@ -1,6 +1,7 @@
 const Booking = require("../models/Booking");
 const Event = require("../models/Event");
 const AppError = require("../utils/AppError");
+const mongoose = require("mongoose");
 
 // The shape of a booking we send to the client.
 function toPublicBooking(booking) {
@@ -66,4 +67,28 @@ async function listMine(userId) {
   });
 }
 
-module.exports = { create, listMine };
+function bookingNotFound() {
+  return new AppError(404, "BOOKING_NOT_FOUND", "Booking not found");
+}
+
+async function cancel({ bookingId }) {
+  if (!mongoose.isValidObjectId(bookingId)) {
+    throw bookingNotFound();
+  }
+  const booking = await Booking.findById(bookingId);
+  if (!booking) {
+    throw bookingNotFound();
+  }
+
+  booking.status = "cancelled";
+  await booking.save();
+
+  // Give the tickets back to the event in one step.
+  await Event.updateOne(
+    { _id: booking.event },
+    { $inc: { seatsAvailable: booking.tickets } },
+  );
+  return toPublicBooking(booking);
+}
+
+module.exports = { create, listMine, cancel };

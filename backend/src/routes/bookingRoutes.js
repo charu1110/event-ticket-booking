@@ -16,5 +16,6 @@ router.post(
 );
 
 router.get("/me", authenticate, bookingController.listMine);
+router.patch("/:id/cancel", authenticate, bookingController.cancel);
 
 module.exports = router;

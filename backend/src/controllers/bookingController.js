@@ -14,4 +14,12 @@ async function listMine(req, res) {
   res.status(200).json({ bookings });
 }
 
-module.exports = { create, listMine };
+async function cancel(req, res) {
+  const booking = await bookingService.cancel({
+    bookingId: req.params.id,
+    userId: req.user.id,
+  });
+  res.status(200).json({ booking });
+}
+
+module.exports = { create, listMine, cancel };
