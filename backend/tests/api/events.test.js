@@ -208,6 +208,23 @@ describe("GET /api/events search", () => {
 
     expect(codes(res)).toEqual(["FOOT1"]);
   });
+
+  it("filters by a from/to date range", async () => {
+    const res = await request(app)
+      .get("/api/events")
+      .query({ from: inDays(15).toISOString(), to: inDays(35).toISOString() });
+
+    expect(res.statusCode).toBe(200);
+    expect(codes(res)).toEqual(["JAZZ1", "TECH1"]);
+  });
+
+  it("still leaves out past events when from is in the past", async () => {
+    const res = await request(app)
+      .get("/api/events")
+      .query({ from: inDays(-5).toISOString(), to: inDays(15).toISOString() });
+
+    expect(codes(res)).toEqual(["ROCK1"]);
+  });
 });
 
 describe("GET /api/events/:id", () => {
