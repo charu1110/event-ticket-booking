@@ -21,4 +21,13 @@ router.post(
   eventController.create,
 );
 
+router.put(
+  "/:id",
+  authenticate,
+  requireAdmin,
+  eventRules,
+  validate,
+  eventController.update,
+);
+
 module.exports = router;

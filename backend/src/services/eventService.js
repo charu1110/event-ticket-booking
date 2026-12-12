@@ -67,4 +67,15 @@ async function getById(id) {
   return toPublicEvent(event);
 }
 
-module.exports = { create, listUpcoming, getById };
+// PUT replaces the whole event with the (already validated) fields.
+async function update(id, data) {
+  const { eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable } = data;
+  const event = await Event.findByIdAndUpdate(
+    id,
+    { eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable },
+    { returnDocument: "after", runValidators: true } // return the updated version
+  );
+  return toPublicEvent(event);
+}
+
+module.exports = { create, listUpcoming, getById, update };

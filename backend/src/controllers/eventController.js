@@ -14,4 +14,10 @@ async function getById(req, res) {
   const event = await eventService.getById(req.params.id);
   res.status(200).json({ event });
 }
-module.exports = { create, list, getById };
+
+async function update(req, res) {
+  const event = await eventService.update(req.params.id, req.body);
+  res.status(200).json({ event });
+}
+
+module.exports = { create, list, getById, update };
