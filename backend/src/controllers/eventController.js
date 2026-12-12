@@ -20,4 +20,9 @@ async function update(req, res) {
   res.status(200).json({ event });
 }
 
-module.exports = { create, list, getById, update };
+async function remove(req, res) {
+  await eventService.remove(req.params.id);
+  res.status(204).end(); // 204 = success, nothing to send back
+}
+
+module.exports = { create, list, getById, update, remove };

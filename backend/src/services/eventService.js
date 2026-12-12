@@ -81,4 +81,15 @@ async function update(id, data) {
   return toPublicEvent(event);
 }
 
-module.exports = { create, listUpcoming, getById, update };
+// Named "remove" because "delete" is a reserved word in JavaScript.
+async function remove(id) {
+  if (!mongoose.isValidObjectId(id)) {
+    throw new AppError(404, "EVENT_NOT_FOUND", "Event not found");
+  }
+  const event = await Event.findByIdAndDelete(id);
+  if (!event) {
+    throw new AppError(404, "EVENT_NOT_FOUND", "Event not found");
+  }
+}
+
+module.exports = { create, listUpcoming, getById, update, remove };

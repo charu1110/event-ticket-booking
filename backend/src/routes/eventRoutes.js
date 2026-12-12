@@ -30,4 +30,6 @@ router.put(
   eventController.update,
 );
 
+router.delete("/:id", authenticate, requireAdmin, eventController.remove);
+
 module.exports = router;
