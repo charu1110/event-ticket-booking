@@ -53,8 +53,15 @@ function escapeRegex(text) {
 }
 
 // Only events that haven't started yet, soonest first, with optional search.
-async function listUpcoming({ q, category } = {}) {
+async function listUpcoming({ q, category, from, to } = {}) {
+  // Always "after now"; from/to can only narrow it further.
   const filter = { dateTime: { $gt: new Date() } };
+  if (from) {
+    filter.dateTime.$gte = new Date(from);
+  }
+  if (to) {
+    filter.dateTime.$lte = new Date(to);
+  }
 
   if (q) {
     const pattern = new RegExp(escapeRegex(q), "i"); // "i" = ignore upper/lower case
