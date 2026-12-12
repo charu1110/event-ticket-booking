@@ -58,6 +58,9 @@ async function getById(id) {
 
 // PUT replaces the whole event with the (already validated) fields.
 async function update(id, data) {
+  if (!mongoose.isValidObjectId(id)) {
+    throw new AppError(404, "EVENT_NOT_FOUND", "Event not found");
+  }
   const fields = pickEventFields(data);
 
   // Is this code used by a DIFFERENT event? ($ne = "not equal", so we skip this event itself)
@@ -72,6 +75,9 @@ async function update(id, data) {
     fields,
     { returnDocument: "after", runValidators: true }, // return the updated version
   );
+  if (!event) {
+    throw new AppError(404, "EVENT_NOT_FOUND", "Event not found");
+  }
   return toPublicEvent(event);
 }
 
