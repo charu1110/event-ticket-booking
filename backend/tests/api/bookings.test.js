@@ -119,4 +119,31 @@ describe("POST /api/bookings", () => {
     expect(after.seatsAvailable).toBe(2);
     expect(await Booking.countDocuments()).toBe(0);
   });
+
+  it.each([
+    ["missing", undefined],
+    ["malformed", "abc"],
+  ])("returns 400 when eventId is %s", async (_label, eventId) => {
+    const res = await request(app)
+      .post("/api/bookings")
+      .set("Authorization", `Bearer ${tokenFor("user")}`)
+      .send({ eventId, tickets: 2 });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({
+      error: { code: "VALIDATION_ERROR", message: "A valid event id is required" },
+    });
+    expect(await Booking.countDocuments()).toBe(0);
+  });
+
+  it("returns 404 when the event does not exist", async () => {
+    const res = await request(app)
+      .post("/api/bookings")
+      .set("Authorization", `Bearer ${tokenFor("user")}`)
+      .send({ eventId: "000000000000000000000000", tickets: 2 });
+
+    expect(res.status).toBe(404);
+    expect(res.body.error.code).toBe("EVENT_NOT_FOUND");
+    expect(await Booking.countDocuments()).toBe(0);
+  });
 });
