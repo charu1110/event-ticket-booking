@@ -4,7 +4,7 @@ import { api } from "../api";
 import { useAuth } from "../AuthContext";
 import { formatPrice } from "../format";
 import { buttonClass, inputBase } from "../styles";
-import Alert from "./Alert";
+import { useToast } from "../ToastContext";
 
 // The "book tickets" part of an event card.
 // The backend checks everything again (seats, whole number, event not started);
@@ -12,8 +12,7 @@ import Alert from "./Alert";
 export default function BookingForm({ event, onBooked }) {
   const { user } = useAuth();
   const [tickets, setTickets] = useState(1);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const toast = useToast();
   const [busy, setBusy] = useState(false);
 
   if (!user) {
@@ -23,24 +22,21 @@ export default function BookingForm({ event, onBooked }) {
       </p>
     );
   }
-  // Sold out: no form, but keep the success message if this user just took the last seats.
-  if (event.seatsAvailable === 0) return <Alert type="success">{message}</Alert>;
+  if (event.seatsAvailable === 0) return null;
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setError("");
-    setMessage("");
     setBusy(true);
     try {
       const { booking } = await api("/bookings", {
         method: "POST",
         body: { eventId: event.id, tickets: Number(tickets) },
       });
-      setMessage(`Booked ${booking.tickets} ticket(s), total ${formatPrice(booking.totalPrice)}.`);
+      toast.success(`Booked ${booking.tickets} ticket(s) for ${event.name}, total ${formatPrice(booking.totalPrice)}.`);
       onBooked(event.id, booking.tickets);
       setTickets(1);
     } catch (err) {
-      setError(err.message); // e.g. "Not enough seats available"
+      toast.error(err.message); // e.g. "Not enough seats available"
     } finally {
       setBusy(false);
     }
@@ -68,8 +64,6 @@ export default function BookingForm({ event, onBooked }) {
           {busy ? "Booking..." : "Book"}
         </button>
       </div>
-      <Alert>{error}</Alert>
-      <Alert type="success">{message}</Alert>
     </form>
   );
 }

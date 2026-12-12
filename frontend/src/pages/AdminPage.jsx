@@ -4,6 +4,7 @@ import Alert from "../components/Alert";
 import EventForm from "../components/EventForm";
 import { formatDate, formatPrice } from "../format";
 import { cardClass } from "../styles";
+import { useToast } from "../ToastContext";
 
 // Admin: create, edit and delete events.
 // The list uses GET /api/events, so it shows upcoming events only.
@@ -11,7 +12,7 @@ export default function AdminPage() {
   const [events, setEvents] = useState([]);
   const [editing, setEditing] = useState(null); // the event being edited, or null
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const toast = useToast();
 
   function loadEvents() {
     return api("/events")
@@ -25,29 +26,26 @@ export default function AdminPage() {
 
   // Errors are thrown on to EventForm, which shows them next to the form.
   async function handleSave(fields) {
-    setMessage("");
     if (editing) {
       await api(`/events/${editing.id}`, { method: "PUT", body: fields });
-      setMessage(`Saved ${fields.name}.`);
+      toast.success(`Saved ${fields.name}.`);
       setEditing(null);
     } else {
       await api("/events", { method: "POST", body: fields });
-      setMessage(`Created ${fields.name}.`);
+      toast.success(`Created ${fields.name}.`);
     }
     await loadEvents();
   }
 
   async function handleDelete(event) {
     if (!window.confirm(`Delete ${event.name}? This cannot be undone.`)) return;
-    setError("");
-    setMessage("");
     try {
       await api(`/events/${event.id}`, { method: "DELETE" });
       setEvents((list) => list.filter((e) => e.id !== event.id));
       if (editing?.id === event.id) setEditing(null);
-      setMessage(`Deleted ${event.name}.`);
+      toast.success(`Deleted ${event.name}.`);
     } catch (err) {
-      setError(err.message); // e.g. "Cannot delete an event that has confirmed bookings"
+      toast.error(err.message); // e.g. "Cannot delete an event that has confirmed bookings"
     }
   }
 
@@ -59,7 +57,6 @@ export default function AdminPage() {
       <EventForm key={editing?.id || "new"} event={editing} onSave={handleSave} onCancel={() => setEditing(null)} />
 
       <Alert>{error}</Alert>
-      <Alert type="success">{message}</Alert>
 
       <div className={`${cardClass} overflow-x-auto p-0`}>
         <table className="w-full text-left text-sm">

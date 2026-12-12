@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
+import { useToast } from "../ToastContext";
 import { APP_NAME, buttonClass, secondaryButtonClass } from "../styles";
 
 const linkClass = ({ isActive }) =>
@@ -21,12 +22,14 @@ function initials(name) {
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const toast = useToast();
   const [open, setOpen] = useState(false); // the mobile menu
   const close = () => setOpen(false);
 
   function handleLogout() {
     logout();
     close();
+    toast.success("You are logged out.");
     navigate("/login");
   }
 

@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
+import { useToast } from "../ToastContext";
 import Alert from "../components/Alert";
 import { buttonClass, cardClass, inputClass } from "../styles";
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState("");
@@ -18,7 +20,8 @@ export default function LoginPage() {
     setError("");
     setBusy(true);
     try {
-      await login(email, password);
+      const user = await login(email, password);
+      toast.success(`Welcome back, ${user.name}!`);
       navigate(location.state?.from || "/"); // back to the page that sent us here
     } catch (err) {
       setError(err.message); // e.g. "Invalid email or password" from the backend

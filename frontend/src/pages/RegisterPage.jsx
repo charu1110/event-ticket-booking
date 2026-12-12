@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
+import { useToast } from "../ToastContext";
 import Alert from "../components/Alert";
 import { buttonClass, cardClass, inputClass } from "../styles";
 
 export default function RegisterPage() {
   const { register } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState("");
@@ -22,6 +24,7 @@ export default function RegisterPage() {
     setBusy(true);
     try {
       await register(form.name, form.email, form.password);
+      toast.success(`Welcome, ${form.name}! Your account is ready.`);
       navigate("/");
     } catch (err) {
       setError(err.message); // e.g. "Email is already registered"

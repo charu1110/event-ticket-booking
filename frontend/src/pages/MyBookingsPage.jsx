@@ -3,6 +3,7 @@ import { api } from "../api";
 import Alert from "../components/Alert";
 import { formatDate, formatPrice } from "../format";
 import { cardClass } from "../styles";
+import { useToast } from "../ToastContext";
 
 // Cancel is only offered for confirmed bookings whose event hasn't started.
 // The backend checks the same rules (and the owner) again.
@@ -14,6 +15,7 @@ export default function MyBookingsPage() {
   const [bookings, setBookings] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const toast = useToast();
 
   useEffect(() => {
     api("/bookings/me")
@@ -24,15 +26,15 @@ export default function MyBookingsPage() {
 
   async function handleCancel(booking) {
     if (!window.confirm(`Cancel ${booking.tickets} ticket(s) for ${booking.event.name}?`)) return;
-    setError("");
     try {
       const data = await api(`/bookings/${booking.id}/cancel`, { method: "PATCH" });
       // Show the new status from the server, keep the event details we already have.
       setBookings((list) =>
         list.map((b) => (b.id === booking.id ? { ...b, status: data.booking.status } : b)),
       );
+      toast.success(`Cancelled. ${booking.tickets} ticket(s) for ${booking.event.name} are released.`);
     } catch (err) {
-      setError(err.message); // e.g. "This event has already started"
+      toast.error(err.message); // e.g. "This event has already started"
     }
   }
 
