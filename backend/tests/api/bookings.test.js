@@ -65,4 +65,23 @@ describe("POST /api/bookings", () => {
     expect((await Event.findById(event._id)).seatsAvailable).toBe(200);
     expect(await Booking.countDocuments()).toBe(0);
   });
+
+  it("stores totalPrice from the price at booking time, even if the price changes later", async () => {
+    const event = await createEvent({ ticketPrice: 1500 });
+
+    const res = await request(app)
+      .post("/api/bookings")
+      .set("Authorization", `Bearer ${tokenFor("user")}`)
+      .send({ eventId: event._id.toString(), tickets: 2 });
+
+    expect(res.statusCode).toBe(201);
+    expect(res.body.booking.totalPrice).toBe(3000);
+
+    // The admin raises the price afterwards...
+    await Event.findByIdAndUpdate(event._id, { ticketPrice: 2000 });
+
+    // ...but the booking keeps the price the user actually paid.
+    const saved = await Booking.findById(res.body.booking.id);
+    expect(saved.totalPrice).toBe(3000);
+  });
 });
