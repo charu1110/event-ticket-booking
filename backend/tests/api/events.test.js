@@ -56,4 +56,53 @@ describe("POST /api/events", () => {
     expect(res.body.error.code).toBe("FORBIDDEN");
     expect(await Event.countDocuments()).toBe(0);
   });
+
+  const yesterday = new Date(Date.now() - DAY).toISOString();
+
+  it.each([
+    ["the event code is missing", { eventCode: "" }, "Event code is required"],
+    ["the name is missing", { name: "" }, "Name is required"],
+    ["the venue is missing", { venue: "" }, "Venue is required"],
+    [
+      "the category is not allowed",
+      { category: "opera" },
+      "Category must be one of: concert, conference, sports, theatre",
+    ],
+    [
+      "the ticket price is negative",
+      { ticketPrice: -1 },
+      "Ticket price must be a number of 0 or more",
+    ],
+    [
+      "the seats are not a whole number",
+      { seatsAvailable: 10.5 },
+      "Seats available must be a whole number of 0 or more",
+    ],
+    [
+      "the seats are negative",
+      { seatsAvailable: -1 },
+      "Seats available must be a whole number of 0 or more",
+    ],
+    [
+      "the date is not a valid date",
+      { dateTime: "not-a-date" },
+      "Date and time must be a valid date",
+    ],
+    [
+      "the date is in the past",
+      { dateTime: yesterday },
+      "Date and time must be in the future",
+    ],
+  ])("returns 400 when %s", async (_case, override, message) => {
+    const res = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${tokenFor("admin")}`)
+      .send({ ...validEvent, ...override });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toEqual({
+      error: { code: "VALIDATION_ERROR", message },
+    });
+    expect(await Event.countDocuments()).toBe(0);
+  });
 });
