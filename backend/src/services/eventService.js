@@ -14,6 +14,7 @@ function toPublicEvent(event) {
     dateTime: event.dateTime,
     ticketPrice: event.ticketPrice,
     seatsAvailable: event.seatsAvailable,
+    imageUrl: event.imageUrl, // left out of the JSON when there is none
   };
 }
 
@@ -31,8 +32,10 @@ function assertValidId(id) {
 
 // Only these fields may be saved from a request body (nothing else sneaks in).
 function pickEventFields(data) {
-  const { eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable } = data;
-  return { eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable };
+  const { eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable, imageUrl } = data;
+  const fields = { eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable };
+  if (imageUrl) fields.imageUrl = imageUrl; // optional, so only saved when given
+  return fields;
 }
 
 async function create(data) {
@@ -109,9 +112,11 @@ async function update(id, data) {
     throw new AppError(409, "EVENT_CODE_TAKEN", "Event code already exists");
   }
 
+  // PUT sends the whole event, so no imageUrl means "no image": remove the old one.
+  const changes = fields.imageUrl ? fields : { ...fields, $unset: { imageUrl: 1 } };
   const event = await Event.findByIdAndUpdate(
     id,
-    fields,
+    changes,
     { returnDocument: "after", runValidators: true }, // return the updated version
   );
   if (!event) {

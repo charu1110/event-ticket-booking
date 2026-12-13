@@ -13,6 +13,7 @@ const eventSchema = new mongoose.Schema(
     dateTime: { type: Date, required: true },
     ticketPrice: { type: Number, required: true },
     seatsAvailable: { type: Number, required: true },
+    imageUrl: { type: String }, // optional: an http(s) URL or a path like /events/x.webp
   },
   { timestamps: true }
 );

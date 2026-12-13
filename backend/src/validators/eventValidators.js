@@ -2,6 +2,19 @@ const { body, query } = require("express-validator");
 
 const CATEGORIES = ["concert", "conference", "sports", "theatre"];
 
+// An image is either a full http(s) URL or a path on this site like "/events/rock.webp".
+// "//host/x" is refused: browsers read it as another website.
+function isImageUrl(value) {
+  if (typeof value !== "string") return false;
+  if (/^\/(?!\/)\S*$/.test(value)) return true;
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false; // not a URL at all
+  }
+}
+
 // Used for both create (POST) and update (PUT), since PUT sends the whole event.
 const eventRules = [
   body("eventCode").trim().notEmpty().withMessage("Event code is required"),
@@ -19,6 +32,10 @@ const eventRules = [
   body("ticketPrice")
     .isFloat({ min: 0 })
     .withMessage("Ticket price must be a number of 0 or more"),
+  body("imageUrl")
+    .optional({ values: "falsy" }) // leaving it empty means "no image"
+    .custom(isImageUrl)
+    .withMessage("Image URL must be an http(s) URL or a path starting with /"),
   body("seatsAvailable")
     .isInt({ min: 0 })
     .withMessage("Seats available must be a whole number of 0 or more"),
