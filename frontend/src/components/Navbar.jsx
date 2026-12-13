@@ -5,11 +5,11 @@ import { useToast } from "../ToastContext";
 import { APP_NAME, buttonClass } from "../styles";
 
 const linkClass = ({ isActive }) =>
-  `font-mono text-xs font-medium tracking-[0.14em] uppercase underline-offset-[10px] transition ${
-    isActive ? "text-ink underline decoration-accent decoration-2" : "text-ink/60 hover:text-ink"
+  `text-sm font-medium underline-offset-[18px] transition-colors ${
+    isActive ? "text-coral-dark underline decoration-2" : "text-muted hover:text-ink"
   }`;
 
-const textAction = "font-mono text-xs font-medium tracking-[0.14em] uppercase text-ink/70 hover:text-ink";
+const textAction = "text-sm font-medium text-muted hover:text-ink";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -46,13 +46,13 @@ export default function Navbar() {
 
   const account = user ? (
     <div className="flex items-center gap-5">
-      <span className="font-mono text-xs tracking-[0.14em] text-ink uppercase">{user.name}</span>
+      <span className="text-sm text-ink">{user.name}</span>
       <button onClick={handleLogout} className={textAction}>
         Log out
       </button>
     </div>
   ) : (
-    <div className="flex items-center gap-5">
+    <div className="flex items-center gap-4">
       <Link to="/login" onClick={close} className={textAction}>
         Log in
       </Link>
@@ -63,30 +63,27 @@ export default function Navbar() {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink bg-paper">
-      <nav className="mx-auto flex max-w-6xl items-center gap-10 px-4 py-4 sm:px-8">
-        <Link to="/" onClick={close} className="flex items-center gap-2.5">
-          <span className="h-3.5 w-3.5 bg-accent" aria-hidden="true" />
-          <span className="font-display text-2xl leading-none tracking-wide uppercase">{APP_NAME}</span>
+    <header className="sticky top-0 z-40 border-b border-line bg-paper">
+      {/* Fixed height (h-14) so the sticky filter bar can sit right under it */}
+      <nav className="mx-auto flex h-14 max-w-6xl items-center gap-8 px-4 sm:px-6">
+        <Link to="/" onClick={close} className="flex items-center gap-2">
+          <span className="h-3.5 w-3.5 rounded-sm bg-coral-dark" aria-hidden="true" />
+          <span className="text-lg font-bold tracking-tight">{APP_NAME}</span>
         </Link>
 
-        <div className="hidden items-center gap-8 md:flex">{links}</div>
+        <div className="hidden items-center gap-7 md:flex">{links}</div>
         <div className="ml-auto hidden md:block">{account}</div>
 
         {/* Mobile: a menu button instead of the links */}
-        <button
-          onClick={() => setOpen(!open)}
-          className="ml-auto font-mono text-xs font-semibold tracking-[0.14em] uppercase md:hidden"
-          aria-expanded={open}
-        >
+        <button onClick={() => setOpen(!open)} className="ml-auto text-sm font-semibold md:hidden" aria-expanded={open}>
           {open ? "Close" : "Menu"}
         </button>
       </nav>
 
       {open && (
-        <div className="space-y-5 border-t border-ink/20 px-4 py-5 md:hidden">
+        <div className="space-y-4 border-t border-line px-4 py-4 md:hidden">
           <div className="flex flex-col gap-4">{links}</div>
-          <div className="border-t border-ink/20 pt-4">{account}</div>
+          <div className="border-t border-line pt-4">{account}</div>
         </div>
       )}
     </header>

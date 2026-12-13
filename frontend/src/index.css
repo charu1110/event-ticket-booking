@@ -1,16 +1,35 @@
 @import "tailwindcss";
 
-/* The look: printed paper, near-black ink, one signal-orange accent. */
+/* Warm printed-ticket look: cream paper, soft charcoal ink, one sunset-coral accent.
+   Every text colour below is checked for WCAG AA (4.5:1) on the cream background. */
 @theme {
-  --color-paper: #f4f1ea;
-  --color-paper-dark: #e9e4d8; /* hover rows, loading bars */
-  --color-ink: #141414;
-  --color-accent: #f2481b; /* fills, bars and rules */
-  --color-accent-ink: #c2321a; /* darker orange for small text, readable on paper */
+  --color-paper: #f6f1e7; /* cream page */
+  --color-paper-dark: #ece4d4; /* loading bars, selected rows */
+  --color-card: #fffcf6; /* warm white cards */
+  --color-ink: #2b2622; /* soft charcoal text */
+  --color-muted: #6b635b; /* secondary text, 5.2:1 on cream */
+  --color-line: #ddd3c2; /* hairlines */
+  --color-coral: #e2683f; /* decoration: bars, dots */
+  --color-coral-dark: #b8432a; /* buttons and small accent text: 4.8:1 on cream, 5.4:1 with white */
+  --color-coral-darker: #9c3822; /* button hover */
+
+  /* Category colours: warm, not neon. "-soft" for tag backgrounds, "-ink" for text on them. */
+  --color-concert: #c2502d; /* coral */
+  --color-concert-soft: #f7ddd2;
+  --color-concert-ink: #9a3a1e;
+  --color-conference: #1f6f6b; /* deep teal */
+  --color-conference-soft: #d3e7e4;
+  --color-conference-ink: #17524f;
+  --color-sports: #d9a21b; /* saffron / mustard (dark text on it) */
+  --color-sports-soft: #f6e8c3;
+  --color-sports-ink: #6e5208;
+  --color-theatre: #7a2638; /* wine */
+  --color-theatre-soft: #efd6db;
+  --color-theatre-ink: #6a1f2f;
 
   --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Anton", "Impact", "Arial Narrow", sans-serif; /* condensed poster headings */
-  --font-mono: "IBM Plex Mono", ui-monospace, "Courier New", monospace; /* dates, prices, codes */
+  --font-display: "Anton", "Impact", "Arial Narrow", sans-serif; /* only the hero and featured title */
+  --font-mono: "IBM Plex Mono", ui-monospace, "Courier New", monospace; /* small details: codes, seats */
 
   --animate-toast-in: toast-in 0.2s ease-out;
 
@@ -30,7 +49,13 @@ html {
   background-color: var(--color-paper);
 }
 
+/* A clear focus ring for keyboard users on every link, button and field. */
+:focus-visible {
+  outline: 2px solid var(--color-coral-dark);
+  outline-offset: 2px;
+}
+
 ::selection {
-  background-color: var(--color-accent);
+  background-color: var(--color-coral);
   color: var(--color-ink);
 }

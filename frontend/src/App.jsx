@@ -8,7 +8,7 @@ import EventsPage from "./pages/EventsPage";
 import LoginPage from "./pages/LoginPage";
 import MyBookingsPage from "./pages/MyBookingsPage";
 import RegisterPage from "./pages/RegisterPage";
-import { APP_NAME, displayClass, eyebrowClass, pageClass, secondaryButtonClass } from "./styles";
+import { APP_NAME, eyebrowClass, headingClass, pageClass, secondaryButtonClass } from "./styles";
 
 // Centred page width for every page.
 function Page({ children }) {
@@ -19,7 +19,7 @@ function NotFound() {
   return (
     <div className="py-16 text-center">
       <p className={eyebrowClass}>Error 404</p>
-      <h1 className={`${displayClass} mt-3 text-7xl`}>No such page</h1>
+      <h1 className={`${headingClass} mt-3`}>No such page</h1>
       <Link to="/" className={`${secondaryButtonClass} mt-8`}>
         Back to events
       </Link>
@@ -57,8 +57,8 @@ export default function App() {
               <Route path="*" element={<Page><NotFound /></Page>} />
             </Routes>
           </main>
-          <footer className="border-t border-ink">
-            <div className={`${eyebrowClass} mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-6 sm:px-8`}>
+          <footer className="border-t border-line">
+            <div className={`${eyebrowClass} mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-6 sm:px-6`}>
               <span>{APP_NAME} © {new Date().getFullYear()}</span>
               <span>Prices in INR · Times in your local time</span>
             </div>

@@ -1,10 +1,12 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 
 const ToastContext = createContext(null);
 let nextId = 1;
 
-// Small pop-up messages in the corner: toast.success("Booked!") or toast.error("...").
-// Each one closes by itself after 4 seconds, or with its × button.
+// Small pop-up messages in the corner: toast.success("Saved.") or toast.error("...").
+// An optional link turns the message into a shortcut, e.g. { to: "/my-bookings", label: "See My Bookings" }.
+// Each one closes by itself after 5 seconds, or with its × button.
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
 
@@ -13,17 +15,20 @@ export function ToastProvider({ children }) {
   }, []);
 
   const show = useCallback(
-    (type, message) => {
+    (type, message, link) => {
       const id = nextId++;
-      setToasts((list) => [...list, { id, type, message }]);
-      setTimeout(() => remove(id), 4000);
+      setToasts((list) => [...list, { id, type, message, link }]);
+      setTimeout(() => remove(id), 5000);
     },
     [remove],
   );
 
   // useMemo: pages get the same `toast` object on every render.
   const toast = useMemo(
-    () => ({ success: (msg) => show("success", msg), error: (msg) => show("error", msg) }),
+    () => ({
+      success: (msg, link) => show("success", msg, link),
+      error: (msg) => show("error", msg),
+    }),
     [show],
   );
 
@@ -47,17 +52,19 @@ function Toast({ toast, onClose }) {
   return (
     <div
       role={success ? "status" : "alert"}
-      className="pointer-events-auto flex w-full max-w-sm animate-toast-in items-start gap-3 bg-ink p-4 text-paper"
+      className={`pointer-events-auto flex w-full max-w-sm animate-toast-in items-start gap-3 rounded-lg border-l-4 bg-ink p-4 text-paper shadow-lg ${
+        success ? "border-conference" : "border-coral"
+      }`}
     >
-      <span
-        className={`shrink-0 px-1.5 py-1 font-mono text-[10px] leading-none font-semibold tracking-[0.16em] text-ink uppercase ${
-          success ? "bg-paper" : "bg-accent"
-        }`}
-      >
-        {success ? "Done" : "Error"}
-      </span>
-      <p className="flex-1 text-sm leading-snug">{toast.message}</p>
-      <button onClick={onClose} className="font-mono text-paper/60 hover:text-paper" aria-label="Dismiss">
+      <div className="flex-1 text-sm leading-snug">
+        <p>{toast.message}</p>
+        {toast.link && (
+          <Link to={toast.link.to} onClick={onClose} className="mt-1 inline-block font-semibold text-paper underline underline-offset-4 hover:text-coral">
+            {toast.link.label} →
+          </Link>
+        )}
+      </div>
+      <button onClick={onClose} className="text-paper/70 hover:text-paper" aria-label="Dismiss">
         ×
       </button>
     </div>

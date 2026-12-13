@@ -6,8 +6,8 @@ export default function Alert({ type = "error", children }) {
   return (
     <p
       role={error ? "alert" : "status"}
-      className={`border-l-2 px-3 py-2 text-sm ${
-        error ? "border-accent-ink bg-accent/10 text-accent-ink" : "border-ink bg-ink/5 text-ink"
+      className={`rounded-md border-l-4 px-3 py-2 text-sm ${
+        error ? "border-coral-dark bg-concert-soft text-concert-ink" : "border-conference bg-conference-soft text-conference-ink"
       }`}
     >
       {children}

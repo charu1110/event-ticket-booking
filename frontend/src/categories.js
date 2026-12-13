@@ -1,10 +1,38 @@
-// Each category gets a small, muted tag colour (the only place category colour is used).
+// Warm colours per category: concerts coral, conferences teal, sports saffron, theatre wine.
 // Tailwind only keeps classes it can find written out in full, so every class is spelled out here.
 export const CATEGORY_STYLES = {
-  concert: { name: "Concert", label: "Concerts", tag: "border-[#4f5d2f]/40 bg-[#e3e6d3] text-[#4f5d2f]" },
-  conference: { name: "Conference", label: "Conferences", tag: "border-[#34495e]/40 bg-[#dde2e7] text-[#34495e]" },
-  sports: { name: "Sports", label: "Sports", tag: "border-[#2f5d50]/40 bg-[#d7e4de] text-[#2f5d50]" },
-  theatre: { name: "Theatre", label: "Theatre", tag: "border-[#7a5a14]/40 bg-[#eee3c8] text-[#7a5a14]" },
+  concert: {
+    name: "Concert",
+    label: "Concerts",
+    solid: "bg-concert text-white", // fallback image block, active chip
+    soft: "bg-concert-soft text-concert-ink", // tags
+    tint: "bg-concert", // colour laid over photos
+    dot: "bg-concert",
+  },
+  conference: {
+    name: "Conference",
+    label: "Conferences",
+    solid: "bg-conference text-white",
+    soft: "bg-conference-soft text-conference-ink",
+    tint: "bg-conference",
+    dot: "bg-conference",
+  },
+  sports: {
+    name: "Sports",
+    label: "Sports",
+    solid: "bg-sports text-ink", // saffron is light, so dark text
+    soft: "bg-sports-soft text-sports-ink",
+    tint: "bg-sports",
+    dot: "bg-sports",
+  },
+  theatre: {
+    name: "Theatre",
+    label: "Theatre",
+    solid: "bg-theatre text-white",
+    soft: "bg-theatre-soft text-theatre-ink",
+    tint: "bg-theatre",
+    dot: "bg-theatre",
+  },
 };
 
 export const CATEGORIES = Object.keys(CATEGORY_STYLES);

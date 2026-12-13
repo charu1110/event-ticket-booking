@@ -1,29 +1,30 @@
-// Tailwind class strings used on many pages, so the printed-ticket look stays consistent.
-// Colours and fonts (paper, ink, accent, font-display, font-mono) are defined in index.css.
+// Tailwind class strings used on many pages, so the look stays consistent.
+// Colours and fonts (paper, ink, muted, coral, category colours) are defined in index.css.
 export const APP_NAME = "TicketBooth";
 
-export const pageClass = "mx-auto w-full max-w-6xl px-4 py-10 sm:px-8 lg:py-14";
+export const pageClass = "mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:py-10";
 
-// Small uppercase mono text, like the fine print on a ticket.
-export const eyebrowClass = "font-mono text-[11px] font-medium tracking-[0.16em] text-ink/60 uppercase";
-// Big condensed poster headings.
-export const displayClass = "font-display leading-[0.92] tracking-tight uppercase";
+// Small uppercase mono text for details, like the fine print on a ticket.
+export const eyebrowClass = "font-mono text-[11px] font-medium tracking-[0.12em] text-muted uppercase";
+// Condensed poster font: only for the featured event hero.
+export const displayClass = "font-display leading-[0.95] tracking-tight uppercase";
+// Page titles: bold, normal case.
+export const headingClass = "text-3xl font-bold tracking-tight text-ink sm:text-4xl";
 
 export const inputBase =
-  "border border-ink/30 bg-transparent px-3 py-2.5 text-ink placeholder:text-ink/40 focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none";
+  "rounded-md border border-line bg-card px-3 py-2.5 text-ink placeholder:text-muted focus:border-coral-dark focus:ring-2 focus:ring-coral-dark/25 focus:outline-none";
 export const inputClass = `${inputBase} w-full`;
-export const labelClass = `${eyebrowClass} mb-1.5 block`;
+export const labelClass = "mb-1.5 block text-sm font-medium text-ink";
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-2 px-5 py-3 font-mono text-xs font-semibold tracking-[0.14em] uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-40";
-// Solid ink; turns signal orange on hover.
-export const buttonClass = `${buttonBase} bg-ink text-paper hover:bg-accent hover:text-ink disabled:hover:bg-ink disabled:hover:text-paper`;
+  "inline-flex items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+// Solid coral.
+export const buttonClass = `${buttonBase} bg-coral-dark text-white hover:bg-coral-darker disabled:hover:bg-coral-dark`;
 // Outlined.
-export const secondaryButtonClass = `${buttonBase} border border-ink text-ink hover:bg-ink hover:text-paper`;
+export const secondaryButtonClass = `${buttonBase} border border-ink/25 bg-card text-ink hover:border-ink hover:bg-paper-dark`;
 // A text-only action in the accent colour, e.g. "Cancel booking".
-export const dangerButtonClass =
-  "font-mono text-xs font-semibold tracking-[0.14em] text-accent-ink uppercase underline decoration-1 underline-offset-4 hover:decoration-2";
+export const dangerButtonClass = "text-sm font-semibold text-coral-dark underline underline-offset-4 hover:text-coral-darker";
 
-// A box with a hairline border. No rounded corners, no shadow.
-export const panelClass = "border border-ink/20";
+// A warm white box with a hairline border.
+export const panelClass = "rounded-lg border border-line bg-card";
 export const cardClass = `${panelClass} p-6`;
