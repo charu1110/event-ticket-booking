@@ -1,7 +1,6 @@
-import { dateParts, formatPrice } from "../format";
+import { dateParts, formatPrice, splitVenue } from "../format";
 import { dangerButtonClass, eyebrowClass } from "../styles";
 import CategoryTag from "./CategoryTag";
-import { splitVenue } from "./EventRow";
 
 // A short code to quote for a booking: the last 8 characters of its id, e.g. "#7F3A9C21".
 export function bookingCode(id) {
