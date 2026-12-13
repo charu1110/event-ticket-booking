@@ -50,3 +50,22 @@ jobs:
 
       - run: npm ci
       - run: npm run build
+
+  # Production deploys happen only after both jobs above pass, and only for main.
+  # - Backend: Render waits for these checks itself (autoDeployTrigger: checksPass in render.yaml).
+  # - Frontend: Vercel's own deploy-on-push is off (vercel.json), so this job calls its Deploy Hook.
+  #   Add the hook URL as the repository secret VERCEL_DEPLOY_HOOK; until then this step is skipped.
+  deploy-frontend:
+    name: Deploy frontend
+    needs: [backend, frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+    steps:
+      - name: Trigger the Vercel deploy hook
+        if: env.VERCEL_DEPLOY_HOOK != ''
+        run: curl --fail --silent --show-error -X POST "$VERCEL_DEPLOY_HOOK" > /dev/null && echo "Vercel deploy triggered"
+      - name: No deploy hook configured yet
+        if: env.VERCEL_DEPLOY_HOOK == ''
+        run: echo "VERCEL_DEPLOY_HOOK secret not set, skipping the frontend deploy."

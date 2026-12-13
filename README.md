@@ -52,6 +52,14 @@ My bookings (ticket stubs with cancel), and an Admin page (create, edit, delete 
 Events can have an optional `imageUrl`: a full http(s) URL or a path on the site such as `/events/monsoon-beats.webp`.
 Without one, the card shows a block in the category colour.
 
+## Deployment
+
+Backend on Render, frontend on Vercel, data in MongoDB Atlas. Both deploy automatically from `main`, but only
+after CI passes. Step-by-step guide: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+> **Cold start:** the backend runs on Render's free plan, which sleeps after about 15 minutes without traffic.
+> The first request after that takes 30 to 60 seconds while it wakes up; then it is fast again.
+
 ## Manual test checklist (frontend)
 
 The frontend has no automated tests (see [docs/DECISIONS.md](docs/DECISIONS.md)). The business rules

@@ -1,0 +1,21 @@
+# Render Blueprint for the backend API (https://render.com/docs/blueprint-spec).
+# Secrets are NOT stored here: Render asks for the "sync: false" values when you create the Blueprint.
+services:
+  - type: web
+    name: ticketbooth-api
+    runtime: node
+    plan: free
+    rootDir: backend # only this folder is built and deployed
+    buildCommand: npm ci --omit=dev # dev tools (Jest, in-memory MongoDB) are not needed in production
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass # deploy only after the GitHub Actions CI checks pass
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: MONGO_URI # your MongoDB Atlas connection string
+        sync: false
+      - key: JWT_SECRET # Render generates a long random value
+        generateValue: true
+      - key: CLIENT_ORIGIN # your Vercel URL, e.g. https://ticketbooth.vercel.app
+        sync: false
