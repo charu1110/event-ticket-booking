@@ -110,7 +110,7 @@ flowchart LR
     MW --> Controllers["controllers/<br/>read request, send response"]
     Controllers --> Services["services/<br/>business rules"]
     Services --> Models["models/<br/>User, Event, Booking"]
-    Services -. "throw AppError" .-> EH["errorHandler<br/>{ error: { code, message } }"]
+    Services -.->|throw AppError| EH["errorHandler<br/>{ error: { code, message } }"]
   end
   Models --> DB[(MongoDB)]
 ```
