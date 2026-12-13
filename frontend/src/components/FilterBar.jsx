@@ -35,7 +35,7 @@ export default function FilterBar({ query, category, onSearch, onCategory }) {
         </form>
 
         {/* On phones the chips scroll sideways instead of wrapping */}
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0" role="group" aria-label="Filter by category">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0" role="group" aria-label="Filter by category">
           <button
             onClick={() => onCategory("")}
             aria-pressed={category === ""}

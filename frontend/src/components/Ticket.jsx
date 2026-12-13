@@ -108,10 +108,10 @@ export default function Ticket({ booking, onCancel }) {
           <p className="mt-0.5 font-mono text-sm font-semibold text-ink">{bookingCode(booking.id)}</p>
           <p className="mt-2 text-2xl font-bold text-ink">Admit {booking.tickets}</p>
         </div>
-        <div className="w-24 sm:w-full">
+        <div className="w-36 shrink-0 sm:w-full">
           <div className="h-9" style={barcode} aria-hidden="true" />
           {canCancel(booking) && (
-            <button onClick={() => onCancel(booking)} className={`${dangerButtonClass} mt-3`}>
+            <button onClick={() => onCancel(booking)} className={`${dangerButtonClass} mt-3 whitespace-nowrap`}>
               Cancel booking
             </button>
           )}
