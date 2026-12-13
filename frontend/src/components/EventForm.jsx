@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CATEGORIES, categoryStyle } from "../categories";
-import { buttonClass, cardClass, inputClass, labelClass, secondaryButtonClass } from "../styles";
+import { buttonClass, cardClass, eyebrowClass, inputClass, labelClass, secondaryButtonClass } from "../styles";
 import Alert from "./Alert";
 
 const EMPTY = { eventCode: "", name: "", venue: "", category: "concert", dateTime: "", ticketPrice: "", seatsAvailable: "" };
@@ -53,18 +53,19 @@ export default function EventForm({ event, onSave, onCancel }) {
   );
 
   return (
-    <form onSubmit={handleSubmit} className={`${cardClass} space-y-5 p-6`}>
+    <form onSubmit={handleSubmit} className={`${cardClass} space-y-6 border-ink sm:p-8`}>
       <div>
-        <h2 className="text-xl font-bold text-slate-900">{event ? `Edit “${event.name}”` : "New event"}</h2>
-        <p className="text-sm text-slate-500">All fields are required. The event code must be unique.</p>
+        <p className={eyebrowClass}>{event ? event.eventCode : "Create"}</p>
+        <h2 className="mt-2 font-display text-4xl leading-none uppercase">{event ? `Edit ${event.name}` : "New event"}</h2>
+        <p className="mt-2 text-sm text-ink/60">All fields are required. The event code must be unique.</p>
       </div>
       <Alert>{error}</Alert>
 
       <div>
         <span className={labelClass}>Category</span>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Category">
+        {/* A row of joined buttons; the chosen one is filled with ink */}
+        <div className="inline-flex flex-wrap border border-ink" role="radiogroup" aria-label="Category">
           {CATEGORIES.map((c) => {
-            const style = categoryStyle(c);
             const active = form.category === c;
             return (
               <button
@@ -73,9 +74,11 @@ export default function EventForm({ event, onSave, onCancel }) {
                 role="radio"
                 aria-checked={active}
                 onClick={() => setForm({ ...form, category: c })}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold ring-1 transition ${active ? style.chipActive : style.chip}`}
+                className={`border-r border-ink px-4 py-2 font-mono text-xs font-semibold tracking-[0.14em] uppercase last:border-r-0 ${
+                  active ? "bg-ink text-paper" : "hover:bg-paper-dark"
+                }`}
               >
-                <span aria-hidden="true">{style.icon}</span> {style.name}
+                {categoryStyle(c).name}
               </button>
             );
           })}
@@ -91,7 +94,7 @@ export default function EventForm({ event, onSave, onCancel }) {
         {field("Seats available", "seatsAvailable", { type: "number", min: 0, step: 1, placeholder: "400" })}
       </div>
 
-      <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-5">
+      <div className="flex flex-wrap gap-3 border-t border-ink/15 pt-6">
         <button disabled={busy} className={buttonClass}>
           {busy ? "Saving..." : event ? "Save changes" : "Create event"}
         </button>
