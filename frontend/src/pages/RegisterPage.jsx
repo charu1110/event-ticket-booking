@@ -35,7 +35,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthLayout title="Create your account" subtitle="It takes less than a minute, and then you can book.">
+    <AuthLayout title="Sign up" subtitle="Make an account to book tickets.">
       <form onSubmit={handleSubmit} className="space-y-5">
         <Alert>{error}</Alert>
         <label className="block">
@@ -50,12 +50,12 @@ export default function RegisterPage() {
           <span className={labelClass}>Password</span>
           <input name="password" type="password" value={form.password} onChange={handleChange} className={inputClass} placeholder="At least 8 characters" autoComplete="new-password" minLength={8} required />
         </label>
-        <button disabled={busy} className={`${buttonClass} w-full py-3`}>
+        <button disabled={busy} className={`${buttonClass} w-full py-3.5`}>
           {busy ? "Creating..." : "Create account"}
         </button>
-        <p className="text-center text-sm text-slate-600">
+        <p className="text-sm text-ink/70">
           Already have an account?{" "}
-          <Link to="/login" className="font-semibold text-violet-600 hover:underline">
+          <Link to="/login" className="font-semibold text-ink underline underline-offset-4 hover:text-accent-ink">
             Log in
           </Link>
         </p>

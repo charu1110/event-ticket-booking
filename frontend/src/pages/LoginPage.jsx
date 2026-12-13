@@ -32,7 +32,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthLayout title="Welcome back" subtitle="Log in to book tickets and see your bookings.">
+    <AuthLayout title="Log in" subtitle="Book tickets and see the ones you already have.">
       <form onSubmit={handleSubmit} className="space-y-5">
         <Alert>{error}</Alert>
         <label className="block">
@@ -43,12 +43,12 @@ export default function LoginPage() {
           <span className={labelClass}>Password</span>
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} placeholder="••••••••" autoComplete="current-password" required />
         </label>
-        <button disabled={busy} className={`${buttonClass} w-full py-3`}>
+        <button disabled={busy} className={`${buttonClass} w-full py-3.5`}>
           {busy ? "Logging in..." : "Log in"}
         </button>
-        <p className="text-center text-sm text-slate-600">
+        <p className="text-sm text-ink/70">
           New here?{" "}
-          <Link to="/register" className="font-semibold text-violet-600 hover:underline">
+          <Link to="/register" className="font-semibold text-ink underline underline-offset-4 hover:text-accent-ink">
             Create an account
           </Link>
         </p>

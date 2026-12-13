@@ -1,31 +1,25 @@
-import { CATEGORIES, categoryStyle } from "../categories";
-import { APP_NAME } from "../styles";
+import { APP_NAME, displayClass, eyebrowClass } from "../styles";
 
-// The frame around the login and register forms: a colourful brand panel on the
-// left (hidden on small screens) and the form on the right.
+// The frame around the login and register forms: the form is printed on a ticket,
+// with a dashed tear line and an "ADMIT ONE" stub (on the side, or on top on phones).
 export default function AuthLayout({ title, subtitle, children }) {
   return (
-    <div className="mx-auto grid max-w-4xl overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xl shadow-slate-900/5 md:grid-cols-2">
-      <div className="relative hidden overflow-hidden bg-linear-to-br from-violet-700 via-fuchsia-600 to-rose-500 p-10 text-white md:flex md:flex-col">
-        <div className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
-        <div className="absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-amber-300/20 blur-3xl" />
-        <p className="relative text-lg font-extrabold">🎟️ {APP_NAME}</p>
-        <h2 className="relative mt-auto text-3xl leading-tight font-extrabold">
-          Great seats for every kind of night out.
-        </h2>
-        <p className="relative mt-3 text-white/80">Book concerts, conferences, sports and theatre in a few taps.</p>
-        <div className="relative mt-8 flex gap-3">
-          {CATEGORIES.map((c) => (
-            <span key={c} className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 text-2xl ring-1 ring-white/25 backdrop-blur" title={categoryStyle(c).label}>
-              {categoryStyle(c).icon}
-            </span>
-          ))}
-        </div>
+    <div className="mx-auto flex max-w-3xl flex-col border border-ink md:flex-row">
+      <div className="flex items-center justify-between gap-4 p-6 md:w-40 md:flex-col md:items-start md:justify-between">
+        <span className="flex items-center gap-2">
+          <span className="h-3 w-3 bg-accent" aria-hidden="true" />
+          <span className="font-display text-xl leading-none uppercase">{APP_NAME}</span>
+        </span>
+        <span className={`${displayClass} text-3xl md:text-4xl md:[writing-mode:vertical-rl] md:rotate-180`}>Admit one</span>
+        <span className={`${eyebrowClass} hidden md:block`}>No. 000001</span>
       </div>
 
-      <div className="p-8 sm:p-10">
-        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">{title}</h1>
-        <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
+      {/* Dashed tear line between the stub and the form */}
+      <div className="border-t-2 border-dashed border-ink/40 md:border-t-0 md:border-l-2" aria-hidden="true" />
+
+      <div className="flex-1 p-6 sm:p-10">
+        <h1 className={`${displayClass} text-5xl sm:text-6xl`}>{title}</h1>
+        <p className="mt-3 text-ink/70">{subtitle}</p>
         <div className="mt-8">{children}</div>
       </div>
     </div>
