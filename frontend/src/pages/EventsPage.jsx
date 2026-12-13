@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import BookingForm from "../components/BookingForm";
-import EventCard from "../components/EventCard";
-import Hero from "../components/Hero";
+import EventRow from "../components/EventRow";
+import EventsHeader from "../components/EventsHeader";
 import { EmptyState, ListingSkeleton } from "../components/Placeholders";
-import { categoryStyle } from "../categories";
-import { pageClass } from "../styles";
+import { eyebrowClass } from "../styles";
 
 export default function EventsPage() {
   const [events, setEvents] = useState([]);
@@ -40,57 +39,51 @@ export default function EventsPage() {
     );
   }
 
-  const title = filters.category ? categoryStyle(filters.category).label : "Upcoming events";
+  const filtered = filters.q || filters.category;
 
   return (
     <>
-      <Hero
+      <EventsHeader
         query={filters.q}
         category={filters.category}
+        count={loading || error ? null : events.length}
         onSearch={(q) => setFilters({ ...filters, q })}
         onCategory={(category) => setFilters({ ...filters, category })}
       />
 
-      <section className={pageClass}>
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h2>
-            {filters.q && (
-              <p className="mt-1 text-sm text-slate-500">
-                Results for “{filters.q}” ·{" "}
-                <button onClick={() => setFilters({ ...filters, q: "" })} className="font-medium text-violet-600 hover:underline">
-                  clear search
-                </button>
-              </p>
-            )}
-          </div>
-          {!loading && !error && (
-            <p className="text-sm text-slate-500">
-              {events.length} {events.length === 1 ? "event" : "events"}
-            </p>
-          )}
-        </div>
+      <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-8">
+        {filters.q && (
+          <p className={`${eyebrowClass} pt-6`}>
+            Results for “{filters.q}” ·{" "}
+            <button onClick={() => setFilters({ ...filters, q: "" })} className="text-ink underline underline-offset-4 hover:text-accent-ink">
+              Clear
+            </button>
+          </p>
+        )}
 
         {error && (
-          <EmptyState icon="📡" title="We couldn't load events" text={error} actionLabel="Try again" onAction={() => setFilters({ ...filters })} />
+          <div className="pt-10">
+            <EmptyState title="Can't load events" text={error} actionLabel="Try again" onAction={() => setFilters({ ...filters })} />
+          </div>
         )}
         {!loading && !error && events.length === 0 && (
-          <EmptyState
-            icon="🔍"
-            title="No events found"
-            text={filters.q || filters.category ? "Nothing matches these filters. Try another search or category." : "There are no upcoming events yet. Check back soon!"}
-            actionLabel={filters.q || filters.category ? "Show all events" : undefined}
-            onAction={() => setFilters({ q: "", category: "" })}
-          />
+          <div className="pt-10">
+            <EmptyState
+              title="Nothing on"
+              text={filtered ? "No upcoming events match this search or category." : "There are no upcoming events yet."}
+              actionLabel={filtered ? "Show all events" : undefined}
+              onAction={() => setFilters({ q: "", category: "" })}
+            />
+          </div>
         )}
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {loading && [1, 2, 3, 4, 5, 6].map((n) => <ListingSkeleton key={n} />)}
+        <div>
+          {loading && [1, 2, 3, 4].map((n) => <ListingSkeleton key={n} />)}
           {!loading &&
             events.map((event) => (
-              <EventCard key={event.id} event={event}>
+              <EventRow key={event.id} event={event}>
                 <BookingForm event={event} onBooked={handleBooked} />
-              </EventCard>
+              </EventRow>
             ))}
         </div>
       </section>
