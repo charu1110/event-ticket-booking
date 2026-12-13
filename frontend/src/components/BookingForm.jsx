@@ -40,7 +40,11 @@ export default function BookingForm({ event, onBooked, cta = "Book" }) {
         method: "POST",
         body: { eventId: event.id, tickets: count },
       });
-      toast.success(`Booked ${booking.tickets} ticket(s) for ${event.name}, total ${formatPrice(booking.totalPrice)}.`);
+      const tickets = booking.tickets === 1 ? "1 ticket" : `${booking.tickets} tickets`;
+      toast.success(`🎟 Ticket booked: ${tickets} for ${event.name}, ${formatPrice(booking.totalPrice)}.`, {
+        to: "/my-bookings",
+        label: "See My Bookings",
+      });
       onBooked(event.id, booking.tickets);
       setTickets(1);
     } catch (err) {
