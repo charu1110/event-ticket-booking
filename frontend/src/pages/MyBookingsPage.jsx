@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import { EmptyState, ListingSkeleton } from "../components/Placeholders";
 import Ticket, { canCancel } from "../components/Ticket";
-import { displayClass, eyebrowClass } from "../styles";
+import { eyebrowClass, headingClass } from "../styles";
 import { useToast } from "../ToastContext";
 
 export default function MyBookingsPage() {
@@ -36,11 +36,11 @@ export default function MyBookingsPage() {
 
   return (
     <section>
-      <div className="border-b border-ink pb-6">
-        <p className={eyebrowClass}>Your tickets, newest first</p>
-        <h1 className={`${displayClass} mt-3 text-6xl sm:text-7xl`}>My bookings</h1>
+      <div className="border-b border-line pb-5">
+        <h1 className={headingClass}>My bookings</h1>
+        <p className="mt-1 text-muted">Your tickets, newest first.</p>
         {!loading && bookings.length > 0 && (
-          <p className={`${eyebrowClass} mt-4 text-ink`}>
+          <p className={`${eyebrowClass} mt-3`}>
             {bookings.length} {bookings.length === 1 ? "booking" : "bookings"} · {ticketCount} upcoming{" "}
             {ticketCount === 1 ? "ticket" : "tickets"}
           </p>
@@ -49,17 +49,17 @@ export default function MyBookingsPage() {
 
       {loading && [1, 2, 3].map((n) => <ListingSkeleton key={n} />)}
       {error && (
-        <div className="pt-10">
-          <EmptyState title="Can't load bookings" text={error} />
+        <div className="pt-6">
+          <EmptyState title="We couldn't load your bookings" text={error} />
         </div>
       )}
       {!loading && !error && bookings.length === 0 && (
-        <div className="pt-10">
-          <EmptyState title="No tickets yet" text="When you book an event, its ticket shows up here." actionLabel="See what's on" actionTo="/" />
+        <div className="pt-6">
+          <EmptyState title="No tickets yet" text="When you book an event, its ticket shows up here." actionLabel="Browse events" actionTo="/" />
         </div>
       )}
 
-      <div className="mt-10 space-y-8">
+      <div className="mt-6 space-y-5">
         {bookings.map((booking) => (
           <Ticket key={booking.id} booking={booking} onCancel={handleCancel} />
         ))}
