@@ -54,7 +54,7 @@ export default function BookingForm({ event, onBooked }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex items-stretch gap-2">
+    <form onSubmit={handleSubmit} className="flex w-full items-stretch gap-2 md:w-auto">
       <div className="flex border border-ink">
         <button type="button" onClick={() => setTickets(Math.max(1, count - 1))} disabled={count <= 1} className={stepButton} aria-label="One ticket less">
           −
@@ -74,7 +74,7 @@ export default function BookingForm({ event, onBooked }) {
           +
         </button>
       </div>
-      <button disabled={busy || count < 1 || count > max} className={`${buttonClass} py-2.5 whitespace-nowrap`}>
+      <button disabled={busy || count < 1 || count > max} className={`${buttonClass} flex-1 py-2.5 whitespace-nowrap md:flex-none`}>
         {busy ? "Booking..." : `Book ${formatPrice(event.ticketPrice * count)}`}
       </button>
     </form>
