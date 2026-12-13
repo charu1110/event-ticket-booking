@@ -2,15 +2,16 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import CategoryTag from "../components/CategoryTag";
 import EventForm from "../components/EventForm";
+import EventImage from "../components/EventImage";
 import { EmptyState, ListingSkeleton } from "../components/Placeholders";
 import SeatsBar, { isAlmostSoldOut } from "../components/SeatsBar";
 import { dateParts, formatPrice } from "../format";
-import { buttonClass, displayClass, eyebrowClass } from "../styles";
+import { buttonClass, eyebrowClass, headingClass, panelClass } from "../styles";
 import { useToast } from "../ToastContext";
 
-const th = "px-3 py-3 text-left font-mono text-[11px] font-medium tracking-[0.14em] text-ink/60 uppercase first:pl-0 last:pr-0";
-const td = "px-3 py-5 align-top first:pl-0 last:pr-0";
-const textAction = "font-mono text-xs font-semibold tracking-[0.14em] uppercase underline-offset-4 hover:underline";
+const th = "px-4 py-3 text-left text-xs font-semibold text-muted";
+const td = "px-4 py-3 align-middle";
+const textAction = "rounded px-2 py-1 text-sm font-semibold underline-offset-4 hover:underline";
 
 // Admin: create, edit and delete events.
 // The list uses GET /api/events, so it shows upcoming events only.
@@ -78,15 +79,15 @@ export default function AdminPage() {
   const almostGone = events.filter((e) => isAlmostSoldOut(e.seatsAvailable, e.ticketsSold ?? 0)).length;
 
   return (
-    <section className="space-y-10">
-      <div className="flex flex-wrap items-end justify-between gap-6 border-b border-ink pb-6">
+    <section className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
         <div>
           <p className={eyebrowClass}>Admin</p>
-          <h1 className={`${displayClass} mt-3 text-6xl sm:text-7xl`}>Manage events</h1>
+          <h1 className={`${headingClass} mt-1`}>Manage events</h1>
           {!loading && !error && (
-            <p className={`${eyebrowClass} mt-4 text-ink`}>
+            <p className={`${eyebrowClass} mt-2`}>
               {events.length} upcoming · {ticketsSold.toLocaleString("en-IN")} tickets sold ·{" "}
-              <span className={almostGone ? "text-accent-ink" : ""}>{almostGone} almost gone</span>
+              <span className={almostGone ? "font-semibold text-coral-dark" : ""}>{almostGone} almost gone</span>
             </p>
           )}
         </div>
@@ -101,14 +102,15 @@ export default function AdminPage() {
       {formOpen && <EventForm key={editing?.id || "new"} event={editing} onSave={handleSave} onCancel={closeForm} />}
 
       {loading && [1, 2, 3].map((n) => <ListingSkeleton key={n} />)}
-      {error && <EmptyState title="Can't load events" text={error} />}
+      {error && <EmptyState title="We couldn't load events" text={error} />}
       {!loading && !error && events.length === 0 && (
-        <EmptyState title="Nothing on" text="Create the first event and it shows up for everyone." actionLabel="Create event" onAction={openCreate} />
+        <EmptyState title="No upcoming events" text="Create the first event and it shows up for everyone." actionLabel="Create event" onAction={openCreate} />
       )}
 
       {!loading && events.length > 0 && (
+        <div className={`${panelClass} overflow-hidden`}>
         <table className="w-full">
-          <thead className="border-b border-ink">
+          <thead className="border-b border-line bg-paper">
             <tr>
               <th className={th}>Event</th>
               <th className={`${th} hidden md:table-cell`}>Date</th>
@@ -119,21 +121,28 @@ export default function AdminPage() {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-ink/15">
+          <tbody className="divide-y divide-line">
             {events.map((event) => {
               const date = dateParts(event.dateTime);
               return (
                 <tr key={event.id} className={editing?.id === event.id ? "bg-paper-dark" : ""}>
                   <td className={td}>
-                    <CategoryTag category={event.category} />
-                    <p className="mt-2 font-display text-xl leading-tight uppercase sm:text-2xl">{event.name}</p>
-                    <p className="mt-1 font-mono text-xs text-ink/60">{event.eventCode}</p>
+                    <div className="flex items-center gap-3">
+                      <EventImage event={event} className="h-12 w-16 shrink-0 rounded" />
+                      <div className="min-w-0">
+                        <p className="font-semibold text-ink">{event.name}</p>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                          <CategoryTag category={event.category} />
+                          <span className="font-mono text-[11px] text-muted">{event.eventCode}</span>
+                        </div>
+                      </div>
+                    </div>
                   </td>
-                  <td className={`${td} hidden font-mono text-sm uppercase md:table-cell`}>
-                    {date.day} {date.month} {date.weekday}
-                    <span className="block text-ink/60">{date.time}</span>
+                  <td className={`${td} hidden text-sm md:table-cell`}>
+                    {date.weekday}, {date.day} {date.month.charAt(0) + date.month.slice(1).toLowerCase()}
+                    <span className="block text-muted">{date.time}</span>
                   </td>
-                  <td className={`${td} hidden font-mono text-sm font-semibold sm:table-cell`}>{formatPrice(event.ticketPrice)}</td>
+                  <td className={`${td} hidden text-sm font-semibold sm:table-cell`}>{formatPrice(event.ticketPrice)}</td>
                   <td className={`${td} hidden lg:table-cell`}>
                     <SeatsBar left={event.seatsAvailable} sold={event.ticketsSold ?? 0} compact />
                   </td>
@@ -141,7 +150,7 @@ export default function AdminPage() {
                     <button onClick={() => openEdit(event)} className={`${textAction} text-ink`}>
                       Edit
                     </button>
-                    <button onClick={() => handleDelete(event)} className={`${textAction} ml-4 text-accent-ink`}>
+                    <button onClick={() => handleDelete(event)} className={`${textAction} ml-2 text-coral-dark`}>
                       Delete
                     </button>
                   </td>
@@ -150,6 +159,7 @@ export default function AdminPage() {
             })}
           </tbody>
         </table>
+        </div>
       )}
     </section>
   );
