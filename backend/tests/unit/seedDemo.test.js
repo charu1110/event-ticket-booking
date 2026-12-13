@@ -1,3 +1,5 @@
+const fs = require("fs");
+const path = require("path");
 const bcrypt = require("bcryptjs");
 const db = require("../setup/db");
 const User = require("../../src/models/User");
@@ -59,5 +61,21 @@ describe("seedDemo", () => {
     expect(await User.countDocuments()).toBe(DEMO_USERS.length);
     expect(await Booking.countDocuments()).toBe(DEMO_BOOKINGS.length);
     expect(await seatsByCode()).toEqual(before);
+  });
+
+  it("gives every demo event a local photo, also events created by an older seed", async () => {
+    // An older seed made this event without a photo.
+    const old = DEMO_EVENTS[0];
+    await Event.create({ ...old, seatsAvailable: old.seats, dateTime: new Date(Date.now() + 86400000) });
+
+    await seedDemo();
+
+    for (const demo of DEMO_EVENTS) {
+      const event = await Event.findOne({ eventCode: demo.eventCode });
+      expect(event.imageUrl).toMatch(/^\/events\/[a-z0-9-]+\.webp$/);
+      // The file must really exist in the frontend, so no demo image is ever broken.
+      const file = path.join(__dirname, "../../../frontend/public", event.imageUrl);
+      expect(fs.existsSync(file)).toBe(true);
+    }
   });
 });
