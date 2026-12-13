@@ -42,7 +42,7 @@ Built test-first for the Incubyte TDD kata: Express + MongoDB API, React + Tailw
 | Backend | Node.js 24, Express 5, MongoDB + Mongoose 9, JWT (jsonwebtoken), bcryptjs, express-validator, helmet, express-rate-limit, cors |
 | Tests | Jest 30, Supertest, mongodb-memory-server (a real MongoDB in memory, no setup needed) |
 | Frontend | React 19, Vite, Tailwind CSS 4, React Router 7 |
-| CI / CD | GitHub Actions, Render (API), Vercel (frontend), MongoDB Atlas |
+| CI / CD | GitHub Actions, Render (API), Vercel (frontend), MongoDB Atlas, Docker Compose for local runs |
 
 ## Run it locally
 
@@ -65,6 +65,20 @@ npm run dev              # app on http://localhost:5173
 
 In development Vite forwards `/api` calls to the backend, so no CORS setup is needed locally.
 Both seed commands are safe to run again.
+
+### Or run everything with Docker
+
+One command starts MongoDB, the API and the frontend (Docker Desktop or Docker Engine with Compose v2):
+
+```bash
+cp .env.example .env                                 # set JWT_SECRET (any long random string)
+docker compose up --build                            # app on http://localhost:8080, API on http://localhost:5000
+docker compose exec backend npm run seed:demo        # optional: demo events, users and bookings
+docker compose exec backend npm run seed             # optional: admin from ADMIN_* in .env
+```
+
+The frontend's nginx forwards `/api` to the backend, so the browser talks to one origin. Data is kept in a
+Docker volume; `docker compose down -v` removes it. CI starts this stack on every push as a smoke test.
 
 ### Demo logins
 
@@ -185,7 +199,7 @@ frontend/  React app: src/{pages,components}, src/api.js for every API call, pub
 docs/      DECISIONS.md, DEPLOYMENT.md, MANUAL_TESTS.md, README images
 prompts/   AI pairing session logs (secrets redacted)
 api.http   example request for every endpoint
-render.yaml, frontend/vercel.json, .github/workflows/ci.yml
+render.yaml, frontend/vercel.json, docker-compose.yml, .github/workflows/ci.yml
 ```
 
 ## Photo credits
