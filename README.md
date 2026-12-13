@@ -226,3 +226,32 @@ Fonts: Anton, Archivo and IBM Plex Mono (SIL Open Font License), installed throu
 
 ## My AI Usage
 
+**Tools I used.** I used Claude Code to build the project with me, and Claude chat as a tutor to understand concepts and review my code.
+
+**How I set it up.** Before writing any code I wrote a `CLAUDE.md` with rules (`63d3c1e`): strict TDD (red, green, refactor) and stop after each step for my review; I decide when to commit; one commit per step; a co-author line only on commits Claude helped with; never print or commit secrets. Later I let it run simple cycles straight through, except my own cycles and refactors.
+
+**Who wrote what.**
+
+| Part | Who | Commits |
+|---|---|---|
+| Working agreement, health check, password hashing, login returning a JWT, wrong password → 401 | Me (with help from Claude chat on errors) | `63d3c1e`, `2cecdbc` `68d2640`, `fb7bc08` `83da2a8`, `f1e41cb`, `e76ed06` `28dcc07` |
+| Duplicate event code → 409, get event by id, update to another event's code → 409 | Me, following step-by-step code and hints from Claude chat, which I typed in, ran and debugged | `54622bd` `98ed490`, `15600b7` `282cd55`, `41e6289` |
+| Booking ticket-rule tests, and the first version of the booking validator and atomic seat update | Me (Claude fixed both) | `b3a68b7`, `506c3d9` |
+| Everything else: setup, the rest of auth and events, search, bookings and cancel, seed scripts, the whole frontend and its redesigns, images, security, CI/CD, Docker, docs | Claude, reviewed by me | most of the 149 commits |
+
+**How I checked the AI's work.** I read every plan before approving it and every summary after a step, ran the tests and clicked through the app myself, asked Claude to explain things I didn't understand (like middleware), and chose between the options it offered.
+
+**Mistakes that were caught.**
+- My update check (#8) ran *after* the database write; the unique index hid it. Claude found it by briefly removing the index and moved the check first (`83c9ee1`).
+- In my B4 code an old route without validation was still listed first, and `AppError` was not imported (fixed in `506c3d9`).
+- My B4 tests used an undefined `userToken`, so they crashed instead of failing (fixed in `b3a68b7`).
+- In #4 my GREEN commit also changed the test, and in #8 I put the test and the code in one commit, so there was no separate RED.
+- Claude made mistakes too: at the start it suggested adding its co-author line to my own commits (I said no), and once a commit message said I chose something that Claude chose (fixed before pushing).
+
+**Where I steered the AI.** I picked the options in each plan: `PUT` for updates, no events in the past, the list shows only upcoming events (against Claude's suggestion), one atomic update against overbooking, API tests only (against its suggestion, to save time), block deleting events that have bookings, and counting sold tickets instead of a capacity field. I added delete-event and search to the plans, told Claude not to put its co-author line on my commits, rejected the redesign twice ("generic and AI-made", then "too cold"), and asked for CI, deployment, security hardening and Docker. I did the Render and Vercel setup myself.
+
+**What I learned.** TDD as small red–green–refactor steps; preventing overbooking with one atomic `findOneAndUpdate` (`$gte` + `$inc`) instead of read-check-save; "check first, then write"; `$ne` to exclude the current event from the duplicate check; and `isValidObjectId` so a bad id gives 404, not 500.
+
+**Honest reflection.** Claude wrote most of the code. Even in my own cycles I leaned on Claude chat for the code, so what I really own is understanding it: I can explain every rule and why it's built this way. My part was the decisions, reviewing, and some core logic (auth, the event checks, the first booking version). Next time I want to write more of the code myself, especially on the frontend.
+
+_This section was drafted with Claude from my session log and git history, then reviewed and edited by me._
