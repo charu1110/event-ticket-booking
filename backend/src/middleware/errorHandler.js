@@ -17,6 +17,18 @@ function errorHandler(err, req, res, next) {
     });
   }
 
+  // express.json() could not read the body: too big, or not valid JSON.
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({
+      error: { code: "PAYLOAD_TOO_LARGE", message: "Request body is too large" },
+    });
+  }
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({
+      error: { code: "INVALID_JSON", message: "Request body is not valid JSON" },
+    });
+  }
+
   // MongoDB's unique index rejected a duplicate (safety net for two requests
   // arriving at the same moment, both passing the service's findOne check).
   if (err.code === 11000 && err.keyValue) {

@@ -1,4 +1,6 @@
 const express = require("express");
+const helmet = require("helmet");
+const AppError = require("./utils/AppError");
 const authRoutes = require("./routes/authRoutes");
 const eventRoutes = require("./routes/eventRoutes");
 const bookingRoutes = require("./routes/bookingRoutes");
@@ -8,7 +10,8 @@ const errorHandler = require("./middleware/errorHandler");
 // so tests can import it and send requests with Supertest.
 const app = express();
 
-app.use(express.json());
+app.use(helmet()); // safe HTTP headers; also removes "X-Powered-By: Express"
+app.use(express.json({ limit: "10kb" })); // our requests are tiny; bigger bodies get a 413
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({ status: "ok" });
@@ -17,6 +20,11 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/events", eventRoutes);
 app.use("/api/bookings", bookingRoutes);
+
+// No route matched: answer in the same JSON error format as everything else.
+app.use((req, res, next) => {
+  next(new AppError(404, "NOT_FOUND", "Route not found"));
+});
 
 // Must be registered last, after all routes.
 app.use(errorHandler);
