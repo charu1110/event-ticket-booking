@@ -46,9 +46,9 @@ export default function LoginPage() {
         <button disabled={busy} className={`${buttonClass} w-full py-3.5`}>
           {busy ? "Logging in..." : "Log in"}
         </button>
-        <p className="text-sm text-ink/70">
+        <p className="text-sm text-muted">
           New here?{" "}
-          <Link to="/register" className="font-semibold text-ink underline underline-offset-4 hover:text-accent-ink">
+          <Link to="/register" className="font-semibold text-coral-dark underline underline-offset-4 hover:text-coral-darker">
             Create an account
           </Link>
         </p>

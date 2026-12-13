@@ -53,9 +53,9 @@ export default function RegisterPage() {
         <button disabled={busy} className={`${buttonClass} w-full py-3.5`}>
           {busy ? "Creating..." : "Create account"}
         </button>
-        <p className="text-sm text-ink/70">
+        <p className="text-sm text-muted">
           Already have an account?{" "}
-          <Link to="/login" className="font-semibold text-ink underline underline-offset-4 hover:text-accent-ink">
+          <Link to="/login" className="font-semibold text-coral-dark underline underline-offset-4 hover:text-coral-darker">
             Log in
           </Link>
         </p>
