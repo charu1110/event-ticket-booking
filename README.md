@@ -5,7 +5,11 @@ Built test-first for the Incubyte TDD kata: Express + MongoDB API, React + Tailw
 
 [![CI](https://github.com/charu1110/event-ticket-booking/actions/workflows/ci.yml/badge.svg)](https://github.com/charu1110/event-ticket-booking/actions/workflows/ci.yml)
 
-**Live demo:** _coming soon_ (link added after deployment)
+**Live demo:** **[event-ticket-booking-beta.vercel.app](https://event-ticket-booking-beta.vercel.app)**
+(log in as `priya@example.com` / `demo-pass-123`; API on Render: [health check](https://ticketbooth-api.onrender.com/api/health))
+
+> **Cold start:** the API runs on Render's free plan and sleeps after about 15 minutes without traffic.
+> The first request can then take 30 to 60 seconds (you see loading cards) while it wakes up; after that it is fast.
 
 | Events: featured show | Events: photo cards and filters |
 |---|---|
