@@ -1,4 +1,4 @@
-// A message box inside a form, e.g. "Invalid email or password".
+// A message inside a form, e.g. "Invalid email or password".
 // (Messages about actions, like a booking, are toasts instead.)
 export default function Alert({ type = "error", children }) {
   if (!children) return null;
@@ -6,11 +6,10 @@ export default function Alert({ type = "error", children }) {
   return (
     <p
       role={error ? "alert" : "status"}
-      className={`flex items-start gap-2 rounded-xl px-4 py-3 text-sm font-medium ring-1 ${
-        error ? "bg-red-50 text-red-700 ring-red-200" : "bg-emerald-50 text-emerald-700 ring-emerald-200"
+      className={`border-l-2 px-3 py-2 text-sm ${
+        error ? "border-accent-ink bg-accent/10 text-accent-ink" : "border-ink bg-ink/5 text-ink"
       }`}
     >
-      <span aria-hidden="true">{error ? "⚠️" : "✓"}</span>
       {children}
     </p>
   );

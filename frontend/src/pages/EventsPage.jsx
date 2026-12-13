@@ -3,7 +3,7 @@ import { api } from "../api";
 import BookingForm from "../components/BookingForm";
 import EventCard from "../components/EventCard";
 import Hero from "../components/Hero";
-import { EmptyState, EventCardSkeleton } from "../components/Placeholders";
+import { EmptyState, ListingSkeleton } from "../components/Placeholders";
 import { categoryStyle } from "../categories";
 import { pageClass } from "../styles";
 
@@ -85,7 +85,7 @@ export default function EventsPage() {
         )}
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {loading && [1, 2, 3, 4, 5, 6].map((n) => <EventCardSkeleton key={n} />)}
+          {loading && [1, 2, 3, 4, 5, 6].map((n) => <ListingSkeleton key={n} />)}
           {!loading &&
             events.map((event) => (
               <EventCard key={event.id} event={event}>

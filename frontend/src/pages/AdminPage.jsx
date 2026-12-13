@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import EventForm from "../components/EventForm";
-import { EmptyState, RowSkeleton } from "../components/Placeholders";
+import { EmptyState, ListingSkeleton } from "../components/Placeholders";
 import SeatsBar, { isAlmostSoldOut } from "../components/SeatsBar";
 import { categoryStyle } from "../categories";
 import { formatDate, formatPrice } from "../format";
@@ -110,7 +110,7 @@ export default function AdminPage() {
       {/* key makes React start a fresh form when we switch between events */}
       {formOpen && <EventForm key={editing?.id || "new"} event={editing} onSave={handleSave} onCancel={closeForm} />}
 
-      {loading && [1, 2, 3].map((n) => <RowSkeleton key={n} />)}
+      {loading && [1, 2, 3].map((n) => <ListingSkeleton key={n} />)}
       {error && <EmptyState icon="📡" title="We couldn't load events" text={error} />}
       {!loading && !error && events.length === 0 && (
         <EmptyState icon="🗓️" title="No upcoming events" text="Create the first one and it will show up for everyone." actionLabel="Create event" onAction={openCreate} />

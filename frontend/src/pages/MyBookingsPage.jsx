@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import { EmptyState, RowSkeleton } from "../components/Placeholders";
+import { EmptyState, ListingSkeleton } from "../components/Placeholders";
 import { categoryStyle } from "../categories";
 import { dateParts, formatDate, formatPrice } from "../format";
 import { dangerButtonClass } from "../styles";
@@ -135,7 +135,7 @@ export default function MyBookingsPage() {
         )}
       </div>
 
-      {loading && [1, 2, 3].map((n) => <RowSkeleton key={n} />)}
+      {loading && [1, 2, 3].map((n) => <ListingSkeleton key={n} />)}
       {error && <EmptyState icon="📡" title="We couldn't load your bookings" text={error} />}
       {!loading && !error && bookings.length === 0 && (
         <EmptyState

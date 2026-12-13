@@ -1,17 +1,36 @@
 @import "tailwindcss";
 
+/* The look: printed paper, near-black ink, one signal-orange accent. */
 @theme {
-  /* Toasts slide up and fade in. */
-  --animate-toast-in: toast-in 0.25s ease-out;
+  --color-paper: #f4f1ea;
+  --color-paper-dark: #e9e4d8; /* hover rows, loading bars */
+  --color-ink: #141414;
+  --color-accent: #f2481b; /* fills, bars and rules */
+  --color-accent-ink: #c2321a; /* darker orange for small text, readable on paper */
+
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anton", "Impact", "Arial Narrow", sans-serif; /* condensed poster headings */
+  --font-mono: "IBM Plex Mono", ui-monospace, "Courier New", monospace; /* dates, prices, codes */
+
+  --animate-toast-in: toast-in 0.2s ease-out;
 
   @keyframes toast-in {
     from {
       opacity: 0;
-      transform: translateY(12px) scale(0.97);
+      transform: translateY(8px);
     }
     to {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateY(0);
     }
   }
+}
+
+html {
+  background-color: var(--color-paper);
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-ink);
 }

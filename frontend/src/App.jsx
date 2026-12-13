@@ -8,9 +8,9 @@ import EventsPage from "./pages/EventsPage";
 import LoginPage from "./pages/LoginPage";
 import MyBookingsPage from "./pages/MyBookingsPage";
 import RegisterPage from "./pages/RegisterPage";
-import { APP_NAME, buttonClass, pageClass } from "./styles";
+import { APP_NAME, displayClass, eyebrowClass, pageClass, secondaryButtonClass } from "./styles";
 
-// Centred page width for every page except Events (which has a full-width hero).
+// Centred page width for every page.
 function Page({ children }) {
   return <div className={pageClass}>{children}</div>;
 }
@@ -18,9 +18,9 @@ function Page({ children }) {
 function NotFound() {
   return (
     <div className="py-16 text-center">
-      <p className="text-6xl">🎫</p>
-      <h1 className="mt-4 text-2xl font-bold">Page not found</h1>
-      <Link to="/" className={`${buttonClass} mt-6`}>
+      <p className={eyebrowClass}>Error 404</p>
+      <h1 className={`${displayClass} mt-3 text-7xl`}>No such page</h1>
+      <Link to="/" className={`${secondaryButtonClass} mt-8`}>
         Back to events
       </Link>
     </div>
@@ -57,8 +57,11 @@ export default function App() {
               <Route path="*" element={<Page><NotFound /></Page>} />
             </Routes>
           </main>
-          <footer className="border-t border-slate-200 bg-white py-6 text-center text-sm text-slate-500">
-            {APP_NAME} · Concerts, conferences, sports and theatre across India
+          <footer className="border-t border-ink">
+            <div className={`${eyebrowClass} mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-6 sm:px-8`}>
+              <span>{APP_NAME} © {new Date().getFullYear()}</span>
+              <span>Prices in INR · Times in your local time</span>
+            </div>
           </footer>
         </div>
       </ToastProvider>

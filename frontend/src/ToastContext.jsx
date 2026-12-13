@@ -47,17 +47,17 @@ function Toast({ toast, onClose }) {
   return (
     <div
       role={success ? "status" : "alert"}
-      className="pointer-events-auto flex w-full max-w-sm animate-toast-in items-start gap-3 rounded-2xl bg-white p-4 shadow-xl ring-1 shadow-slate-900/10 ring-slate-200"
+      className="pointer-events-auto flex w-full max-w-sm animate-toast-in items-start gap-3 bg-ink p-4 text-paper"
     >
       <span
-        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${
-          success ? "bg-emerald-500" : "bg-red-500"
+        className={`shrink-0 px-1.5 py-1 font-mono text-[10px] leading-none font-semibold tracking-[0.16em] text-ink uppercase ${
+          success ? "bg-paper" : "bg-accent"
         }`}
       >
-        {success ? "✓" : "!"}
+        {success ? "Done" : "Error"}
       </span>
-      <p className="flex-1 pt-0.5 text-sm font-medium text-slate-800">{toast.message}</p>
-      <button onClick={onClose} className="text-slate-400 hover:text-slate-600" aria-label="Dismiss">
+      <p className="flex-1 text-sm leading-snug">{toast.message}</p>
+      <button onClick={onClose} className="font-mono text-paper/60 hover:text-paper" aria-label="Dismiss">
         ×
       </button>
     </div>
