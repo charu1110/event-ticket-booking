@@ -424,3 +424,60 @@ describe("DELETE /api/events/:id", () => {
     expect(res.body.error.code).toBe("EVENT_NOT_FOUND");
   });
 });
+
+describe("event imageUrl", () => {
+  const create = (imageUrl) =>
+    request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${tokenFor("admin")}`)
+      .send({ ...validEvent, imageUrl });
+
+  it.each([
+    ["a full https URL", "https://images.example.com/rock-night.webp"],
+    ["a path on this site", "/events/rock-night.webp"],
+  ])("accepts %s and returns it", async (_label, imageUrl) => {
+    const res = await create(imageUrl);
+
+    expect(res.statusCode).toBe(201);
+    expect(res.body.event.imageUrl).toBe(imageUrl);
+  });
+
+  it("is optional: an event without one has no imageUrl", async () => {
+    const res = await create(undefined);
+
+    expect(res.statusCode).toBe(201);
+    expect(res.body.event.imageUrl).toBeUndefined();
+  });
+
+  it.each([
+    ["plain text", "rock night photo"],
+    ["another protocol", "ftp://example.com/rock.webp"],
+    ["a script URL", "javascript:alert(1)"],
+    ["a protocol-relative URL", "//evil.example.com/rock.webp"],
+  ])("returns 400 for %s", async (_label, imageUrl) => {
+    const res = await create(imageUrl);
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toEqual({
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Image URL must be an http(s) URL or a path starting with /",
+      },
+    });
+    expect(await Event.countDocuments()).toBe(0);
+  });
+
+  it("is removed when an update leaves it out", async () => {
+    const saved = await Event.create({ ...validEvent, imageUrl: "/events/old.webp" });
+    const { imageUrl, ...withoutImage } = { ...validEvent, name: "Rock Night: Encore" };
+
+    const res = await request(app)
+      .put(`/api/events/${saved._id}`)
+      .set("Authorization", `Bearer ${tokenFor("admin")}`)
+      .send(withoutImage);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.event.imageUrl).toBeUndefined();
+    expect((await Event.findById(saved._id)).imageUrl).toBeUndefined();
+  });
+});

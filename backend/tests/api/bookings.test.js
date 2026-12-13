@@ -215,7 +215,7 @@ function createBooking(event, overrides = {}) {
 
 describe("GET /api/bookings/me", () => {
   it("lists only my bookings, newest first, with the event's details", async () => {
-    const event = await createEvent();
+    const event = await createEvent({ imageUrl: "/events/rock-night.webp" });
     await createBooking(event, { bookedAt: new Date(Date.now() - 2 * DAY), tickets: 1 });
     await createBooking(event, { bookedAt: new Date(Date.now() - DAY), tickets: 4 });
     await createBooking(event, { user: OTHER_USER_ID, tickets: 9 });
@@ -232,6 +232,7 @@ describe("GET /api/bookings/me", () => {
       venue: "City Arena",
       category: "concert",
       dateTime: event.dateTime.toISOString(),
+      imageUrl: "/events/rock-night.webp",
     });
   });
 
