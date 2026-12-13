@@ -1,0 +1,244 @@
+### TicketBooth API: try every endpoint
+# Works with the VS Code "REST Client" extension (humao.rest-client):
+# click "Send Request" above each request. Run them top to bottom: later requests reuse
+# the token and ids from earlier responses.
+#
+# Start the backend first (cd backend && npm run dev) and run `npm run seed:demo` for demo data.
+# For production, change @baseUrl to your Render URL + /api.
+
+@baseUrl = http://localhost:5000/api
+
+# Demo user from `npm run seed:demo` (public demo login)
+@userEmail = priya@example.com
+@userPassword = demo-pass-123
+
+# Your admin from `npm run seed`. Fill these in locally, don't commit real values.
+@adminEmail = your-admin@example.com
+@adminPassword = your-admin-password
+
+
+### Health check
+GET {{baseUrl}}/health
+
+
+### ───────────── Auth ─────────────
+
+### Register a new user (role is always "user"); 409 if the email is taken
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test Person",
+  "email": "test.person.{{$randomInt 1000 9999}}@example.com",
+  "password": "a-long-password"
+}
+
+### Register with bad data → 400 VALIDATION_ERROR
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "not-an-email",
+  "password": "short"
+}
+
+### Log in as the demo user (saves the token for the requests below)
+# @name userLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{userEmail}}",
+  "password": "{{userPassword}}"
+}
+
+### Log in as admin
+# @name adminLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+### Wrong password → 401 INVALID_CREDENTIALS (after 10 tries in 15 minutes: 429 TOO_MANY_REQUESTS)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{userEmail}}",
+  "password": "wrong-password"
+}
+
+@userToken = {{userLogin.response.body.token}}
+@adminToken = {{adminLogin.response.body.token}}
+
+
+### ───────────── Events (public) ─────────────
+
+### All upcoming events, soonest first (each with ticketsSold)
+# @name listEvents
+GET {{baseUrl}}/events
+
+### Search by name, venue or city
+GET {{baseUrl}}/events?q=mumbai
+
+### Filter by category and date range
+GET {{baseUrl}}/events?category=concert&from={{$datetime iso8601}}&to={{$datetime iso8601 60 d}}
+
+### Bad filter → 400
+GET {{baseUrl}}/events?category=opera
+
+### One event by id
+GET {{baseUrl}}/events/{{listEvents.response.body.$.events[0].id}}
+
+### Unknown id → 404 EVENT_NOT_FOUND
+GET {{baseUrl}}/events/000000000000000000000000
+
+
+### ───────────── Events (admin) ─────────────
+
+### Create an event (admin) → 201
+# @name createEvent
+POST {{baseUrl}}/events
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "eventCode": "TRY-{{$randomInt 10000 99999}}",
+  "name": "API Try-out Night",
+  "venue": "Test Hall, Pune",
+  "category": "concert",
+  "dateTime": "{{$datetime iso8601 30 d}}",
+  "ticketPrice": 750,
+  "seatsAvailable": 50,
+  "imageUrl": "/events/indie-nights.webp"
+}
+
+@eventId = {{createEvent.response.body.event.id}}
+
+### Create as a normal user → 403 FORBIDDEN
+POST {{baseUrl}}/events
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "eventCode": "NOPE-1",
+  "name": "Not allowed",
+  "venue": "Nowhere, Pune",
+  "category": "concert",
+  "dateTime": "{{$datetime iso8601 30 d}}",
+  "ticketPrice": 100,
+  "seatsAvailable": 10
+}
+
+### Create without a token → 401 UNAUTHORIZED
+POST {{baseUrl}}/events
+Content-Type: application/json
+
+{}
+
+### Replace the event (PUT sends the whole event; leaving out imageUrl removes the image)
+PUT {{baseUrl}}/events/{{eventId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "eventCode": "{{createEvent.response.body.event.eventCode}}",
+  "name": "API Try-out Night: Encore",
+  "venue": "Test Hall, Pune",
+  "category": "concert",
+  "dateTime": "{{$datetime iso8601 31 d}}",
+  "ticketPrice": 800,
+  "seatsAvailable": 60
+}
+
+### Bad image URL → 400 "Image URL must be an http(s) URL or a path starting with /"
+PUT {{baseUrl}}/events/{{eventId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "eventCode": "{{createEvent.response.body.event.eventCode}}",
+  "name": "API Try-out Night",
+  "venue": "Test Hall, Pune",
+  "category": "concert",
+  "dateTime": "{{$datetime iso8601 31 d}}",
+  "ticketPrice": 800,
+  "seatsAvailable": 60,
+  "imageUrl": "javascript:alert(1)"
+}
+
+
+### ───────────── Bookings (logged-in user) ─────────────
+
+### Book 2 tickets → 201 (seats go down by 2)
+# @name createBooking
+POST {{baseUrl}}/bookings
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "eventId": "{{eventId}}",
+  "tickets": 2
+}
+
+@bookingId = {{createBooking.response.body.booking.id}}
+
+### Invalid tickets → 400 VALIDATION_ERROR
+POST {{baseUrl}}/bookings
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "eventId": "{{eventId}}",
+  "tickets": 0
+}
+
+### More than the seats left → 409 NOT_ENOUGH_SEATS
+POST {{baseUrl}}/bookings
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "eventId": "{{eventId}}",
+  "tickets": 9999
+}
+
+### Delete an event that has a confirmed booking → 409 EVENT_HAS_BOOKINGS
+DELETE {{baseUrl}}/events/{{eventId}}
+Authorization: Bearer {{adminToken}}
+
+### My bookings, newest first
+GET {{baseUrl}}/bookings/me
+Authorization: Bearer {{userToken}}
+
+### Cancel the booking → 200, status "cancelled", seats go back
+PATCH {{baseUrl}}/bookings/{{bookingId}}/cancel
+Authorization: Bearer {{userToken}}
+
+### Cancel it again → 409 ALREADY_CANCELLED
+PATCH {{baseUrl}}/bookings/{{bookingId}}/cancel
+Authorization: Bearer {{userToken}}
+
+### Someone else's booking → 403 (try with the admin token)
+PATCH {{baseUrl}}/bookings/{{bookingId}}/cancel
+Authorization: Bearer {{adminToken}}
+
+### Now the event has no confirmed bookings → delete works (204)
+DELETE {{baseUrl}}/events/{{eventId}}
+Authorization: Bearer {{adminToken}}
+
+
+### ───────────── Errors on any route ─────────────
+
+### Unknown route → 404 NOT_FOUND
+GET {{baseUrl}}/does-not-exist
+
+### Broken JSON → 400 INVALID_JSON
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "a@b.com",
