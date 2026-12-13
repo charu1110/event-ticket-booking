@@ -4,3 +4,10 @@ coverage/
 dist/
 *.log
 .DS_Store
+
+# Local only
+.env.*
+!.env.example
+.claude/launch.json
+.claude/settings.local.json
+docs/screenshots/

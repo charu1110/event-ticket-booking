@@ -8,7 +8,8 @@
     "dev": "nodemon src/server.js",
     "seed": "node src/scripts/seedAdmin.js",
     "seed:demo": "node src/scripts/seedDemo.js",
-    "test": "node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js --runInBand"
+    "test": "node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js --runInBand",
+    "test:coverage": "npm test -- --coverage --collectCoverageFrom=src/**/*.js"
   },
   "author": "",
   "license": "ISC",

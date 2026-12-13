@@ -1,56 +1,161 @@
-# Event Ticket Booking System
+# TicketBooth: Event Ticket Booking
+
+Book seats for concerts, conferences, sports and theatre, with a backend that never oversells a show.
+Built test-first for the Incubyte TDD kata: Express + MongoDB API, React + Tailwind frontend.
 
 [![CI](https://github.com/charu1110/event-ticket-booking/actions/workflows/ci.yml/badge.svg)](https://github.com/charu1110/event-ticket-booking/actions/workflows/ci.yml)
 
-Incubyte TDD kata: a ticket booking app with an Express + MongoDB backend and a React frontend.
+**Live demo:** _coming soon_ (link added after deployment)
 
-## Backend
+| Events: featured show | Events: photo cards and filters |
+|---|---|
+| ![Events page with the featured event](docs/images/events-featured.jpg) | ![Event cards with Selling fast ribbon](docs/images/events-grid.jpg) |
+| **My bookings: ticket stubs** | **Admin: event form with live image preview** |
+| ![My bookings as ticket stubs with a CANCELLED stamp](docs/images/my-bookings.jpg) | ![Admin event form with image preview](docs/images/admin-form.jpg) |
 
-Requirements: Node.js 20+ and a MongoDB connection string (MongoDB Atlas) for running the real app.
+<p align="center"><img src="docs/images/events-phone.jpg" alt="Events page on a phone" width="260"></p>
+
+## Features
+
+**For visitors and users**
+- Browse upcoming events, soonest first; past events are hidden.
+- Search by name, venue or city, and filter by category (concert, conference, sports, theatre).
+- A featured event at the top with a countdown, and a "Selling fast" ribbon when under 25% of seats are left.
+- Register and log in (JWT); passwords are hashed with bcrypt.
+- Book 1 or more tickets; the price is fixed at booking time.
+- My bookings: printed-ticket view with booking code, cancel before the event starts (seats go back on sale).
+
+**For admins** (created only with `npm run seed`, never through the API)
+- Create, edit and delete events, with an optional image URL and a live preview.
+- Event codes are unique; events with confirmed bookings can't be deleted.
+
+**Under the hood**
+- Seats are taken in one atomic database step, so two people can't buy the last seat twice.
+- Consistent errors everywhere: `{ "error": { "code": "...", "message": "..." } }`.
+- Security: helmet headers, login rate limit (10 tries / 15 min), CORS allowlist, 10 KB body limit.
+- CI on every push and pull request; production deploys only after CI passes.
+
+## Tech stack
+
+| Part | Tools |
+|---|---|
+| Backend | Node.js 24, Express 5, MongoDB + Mongoose 9, JWT (jsonwebtoken), bcryptjs, express-validator, helmet, express-rate-limit, cors |
+| Tests | Jest 30, Supertest, mongodb-memory-server (a real MongoDB in memory, no setup needed) |
+| Frontend | React 19, Vite, Tailwind CSS 4, React Router 7 |
+| CI / CD | GitHub Actions, Render (API), Vercel (frontend), MongoDB Atlas |
+
+## Run it locally
+
+Requirements: Node.js 20 or newer, and a MongoDB connection string (for example a free MongoDB Atlas cluster).
+
+```bash
+# 1. Backend
+cd backend
+npm install
+cp .env.example .env     # then fill in MONGO_URI, JWT_SECRET and the ADMIN_* values
+npm run seed             # creates the admin account from ADMIN_NAME / ADMIN_EMAIL / ADMIN_PASSWORD
+npm run seed:demo        # optional: 8 demo events with photos, 2 demo users, a few bookings
+npm run dev              # API on http://localhost:5000
+
+# 2. Frontend (second terminal)
+cd frontend
+npm install
+npm run dev              # app on http://localhost:5173
+```
+
+In development Vite forwards `/api` calls to the backend, so no CORS setup is needed locally.
+Both seed commands are safe to run again.
+
+### Demo logins
+
+| Role | Email | Password |
+|---|---|---|
+| User | priya@example.com | demo-pass-123 |
+| User | rahul@example.com | demo-pass-123 |
+| Admin | the `ADMIN_EMAIL` you set in `backend/.env` | your `ADMIN_PASSWORD` |
+
+The demo passwords are public on purpose; don't reuse them anywhere.
+
+## API
+
+Base path `/api`. Auth: send `Authorization: Bearer <token>` from `POST /api/auth/login`.
+Try every request in VS Code with [`api.http`](api.http) (REST Client extension).
+
+| Method | Path | Auth | Success | Errors |
+|---|---|---|---|---|
+| GET | `/api/health` | none | 200 `{ status: "ok" }` | |
+| POST | `/api/auth/register` | none | 201 `{ user }` | 400 validation, 409 email taken |
+| POST | `/api/auth/login` | none | 200 `{ token, user }` | 400 validation, 401 wrong email or password, 429 too many tries |
+| GET | `/api/events?q=&category=&from=&to=` | none | 200 `{ events }` (upcoming, with `ticketsSold`) | 400 bad filter |
+| GET | `/api/events/:id` | none | 200 `{ event }` | 404 |
+| POST | `/api/events` | admin | 201 `{ event }` | 400, 401, 403, 409 code taken |
+| PUT | `/api/events/:id` | admin | 200 `{ event }` | 400, 401, 403, 404, 409 code taken |
+| DELETE | `/api/events/:id` | admin | 204 | 401, 403, 404, 409 has confirmed bookings |
+| POST | `/api/bookings` | user | 201 `{ booking }` | 400 bad tickets/id, 401, 404 event, 409 not enough seats / event started |
+| GET | `/api/bookings/me` | user | 200 `{ bookings }` (newest first, with event summary) | 401 |
+| PATCH | `/api/bookings/:id/cancel` | owner | 200 `{ booking }` | 401, 403 not yours, 404, 409 already cancelled / event started |
+
+Any route: 404 `NOT_FOUND` for unknown paths, 400 `INVALID_JSON`, 413 `PAYLOAD_TOO_LARGE` (over 10 KB), 500 `INTERNAL_ERROR`.
+
+## Architecture
+
+Each layer has one job. Routes and middleware decide who may call what; controllers only speak HTTP;
+services hold every business rule (no `req`/`res`, so they are easy to test); models talk to MongoDB.
+
+```mermaid
+flowchart LR
+  Client["React app / api.http"] --> Routes
+  subgraph Express API
+    Routes["routes/<br/>auth, events, bookings"] --> MW["middleware/<br/>helmet, cors, rate limit,<br/>authenticate, requireAdmin, validate"]
+    MW --> Controllers["controllers/<br/>read request, send response"]
+    Controllers --> Services["services/<br/>business rules"]
+    Services --> Models["models/<br/>User, Event, Booking"]
+    Services -. "throw AppError" .-> EH["errorHandler<br/>{ error: { code, message } }"]
+  end
+  Models --> DB[(MongoDB)]
+```
+
+## How overbooking is prevented
+
+The classic bug is "read the seats, check, then save": two requests both read "1 seat left", both pass the
+check, and both save. Here the check and the change happen in **one atomic MongoDB operation**
+(`backend/src/services/bookingService.js`):
+
+```js
+const event = await Event.findOneAndUpdate(
+  { _id: eventId, seatsAvailable: { $gte: tickets }, dateTime: { $gt: now } }, // only if enough seats and not started
+  { $inc: { seatsAvailable: -tickets } },                                       // take them in the same step
+  { returnDocument: "after" },
+);
+```
+
+MongoDB applies this to one document at a time, so only one of two competing requests can match.
+If nothing matched, a second read explains why (404, event started, or not enough seats).
+
+- **Give-back on failure:** if saving the booking fails after the seats were taken, a `catch` adds them back
+  with `$inc` and rethrows, so no seats are lost.
+- **Cancel** flips the status with `findOneAndUpdate({ _id, status: "confirmed" })`, so a booking can't be
+  cancelled twice, and then returns the seats.
+- **Proof:** the test "never oversells: two bookings at the same moment for the last seats" sends two
+  requests for 3 of the last 5 seats at the same time. Exactly one gets 201, the other 409, and 2 seats remain.
+  Another test fakes a database failure during the save and checks that every seat comes back.
+
+## Tests
 
 ```bash
 cd backend
-npm install
-cp .env.example .env   # then fill in your own values
-npm run seed           # create the admin account from ADMIN_NAME / ADMIN_EMAIL / ADMIN_PASSWORD
-npm run dev            # start with auto-reload on http://localhost:5000
-npm test               # run tests (uses an in-memory MongoDB, no .env needed)
+npm test                 # all 112 tests
+npm run test:coverage    # same, with a coverage table
 ```
 
-There is no public way to become an admin: `npm run seed` is the only way. Running it again is safe.
-
-### Demo data
-
-```bash
-npm run seed:demo      # 8 upcoming events, 2 demo users and a few bookings
-```
-
-It only adds what is missing (and refreshes each demo event's photo), so running it again is safe. Demo logins (normal users):
-
-| Name | Email | Password |
-|---|---|---|
-| Priya Sharma | priya@example.com | demo-pass-123 |
-| Rahul Verma | rahul@example.com | demo-pass-123 |
-
-These passwords are public on purpose. Don't reuse them for real accounts. The admin login is the one you set in `.env` for `npm run seed`.
-
-## Frontend
-
-React (Vite) + Tailwind CSS + React Router. Start the backend first, then:
-
-```bash
-cd frontend
-npm install
-npm run dev            # http://localhost:5173
-```
-
-In development Vite forwards `/api` calls to the backend on port 5000, so no CORS setup is needed.
-
-Pages: log in / register, events (featured event, search, category chips, photo cards), booking from each card,
-My bookings (ticket stubs with cancel), and an Admin page (create, edit, delete events, with an image URL and live preview) for admins only.
-
-Events can have an optional `imageUrl`: a full http(s) URL or a path on the site such as `/events/monsoon-beats.webp`.
-Without one, the card shows a block in the category colour.
+- **112 tests in 11 files**: API tests with Supertest against an in-memory MongoDB, plus unit tests for the
+  auth middleware and the seed scripts. Backend features were written test-first (a `test:` commit before each `feat:` commit).
+- **Coverage:** 90% of statements, 86% of branches, 88% of functions, 90% of lines.
+  Services, controllers, routes, middleware and models are at or close to 100%. Not covered: `server.js` and the
+  database connection (startup code) and the command-line part of the seed scripts.
+- The frontend has a manual checklist instead of automated tests: [docs/MANUAL_TESTS.md](docs/MANUAL_TESTS.md)
+  (why: [docs/DECISIONS.md](docs/DECISIONS.md)).
+- CI runs all tests and the frontend build on every push and pull request.
 
 ## Deployment
 
@@ -60,42 +165,28 @@ after CI passes. Step-by-step guide: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 > **Cold start:** the backend runs on Render's free plan, which sleeps after about 15 minutes without traffic.
 > The first request after that takes 30 to 60 seconds while it wakes up; then it is fast again.
 
-## Manual test checklist (frontend)
+## Known limitations and what I'd do next
 
-The frontend has no automated tests (see [docs/DECISIONS.md](docs/DECISIONS.md)). The business rules
-are covered by the backend tests. Before a release, check these by hand:
+- **Idempotency keys** for `POST /api/bookings`, so a retried request (double click, flaky network) can't book twice.
+- **MongoDB transactions** to take seats and create the booking as one unit, instead of the give-back step.
+- **Refresh tokens** and token revocation; today a JWT is valid for 1 day and logout only deletes it in the browser.
+  Storing it in an httpOnly cookie would also protect it from XSS.
+- **Pagination** for the events list and My bookings; everything is returned at once now.
+- **Frontend tests** (Vitest + React Testing Library for login and booking, Playwright for one end-to-end flow).
+- **Rate limit store** in Redis when running more than one server; the current counter lives in memory.
+- **Admin view of past events**: the admin list uses the public endpoint, so past events can't be edited.
+- **Seat maps, payments and e-mail tickets** are out of scope for the kata.
 
-**Auth**
-- [ ] Register a new account → you are logged in and see your name in the navbar.
-- [ ] Register again with the same email → "Email is already registered".
-- [ ] Log in with a wrong password → "Invalid email or password".
-- [ ] Refresh the page → you stay logged in. Log out → back to the login page.
+## Project structure
 
-**Events and search**
-- [ ] The events page shows only upcoming events, soonest first.
-- [ ] Search by part of a name or venue (e.g. "arena") → only matching events.
-- [ ] Pick a category chip → the list is filtered; search + category together also work.
-- [ ] The featured event at the top shows a photo, a countdown ("in 12 days") and Book now.
-- [ ] An event without an image shows a block in its category colour.
-
-**Booking**
-- [ ] Logged out → each card shows "Log in to book".
-- [ ] Book 2 tickets → "Ticket booked" toast with a link to My Bookings; seats left go down by 2.
-- [ ] Under 25% of seats left → "Selling fast" ribbon. Book all remaining seats → "Sold out".
-
-**My bookings**
-- [ ] My bookings lists your bookings, newest first, with event, tickets and total.
-- [ ] Cancel a booking → the ticket gets a CANCELLED stamp; the event's seats go back up.
-- [ ] A cancelled booking has no Cancel button.
-
-**Admin** (log in with the seeded admin)
-- [ ] A normal user who opens `/admin` is sent back to the events page; the Admin link is hidden.
-- [ ] Create an event → it appears in the table.
-- [ ] Create one with an existing event code → "Event code already exists".
-- [ ] Edit an event (e.g. seats) → the table shows the new value.
-- [ ] Type an image URL → the preview updates; `ftp://...` → "Image URL must be an http(s) URL or a path starting with /"; empty → no image.
-- [ ] Delete an event that has confirmed bookings → "Cannot delete an event that has confirmed bookings".
-- [ ] Delete an event with no bookings → it disappears from the table.
+```
+backend/   Express API: src/{routes,middleware,controllers,services,models,validators,config,scripts}, tests/{api,unit}
+frontend/  React app: src/{pages,components}, src/api.js for every API call, public/events/ demo photos
+docs/      DECISIONS.md, DEPLOYMENT.md, MANUAL_TESTS.md, README images
+prompts/   AI pairing session logs (secrets redacted)
+api.http   example request for every endpoint
+render.yaml, frontend/vercel.json, .github/workflows/ci.yml
+```
 
 ## Photo credits
 
@@ -115,9 +206,5 @@ They are illustrations, not photos of the actual venues.
 
 Fonts: Anton, Archivo and IBM Plex Mono (SIL Open Font License), installed through Fontsource.
 
-## Project structure
+## My AI Usage
 
-- `backend/` – Express API (`src/`) and tests (`tests/unit`, `tests/api`)
-- `frontend/` – React app (`src/pages`, `src/components`, `src/api.js` for all API calls)
-- `docs/` – notes and documentation, including [DECISIONS.md](docs/DECISIONS.md)
-- `prompts/` – AI prompts used while pairing
