@@ -10,6 +10,10 @@ const errorHandler = require("./middleware/errorHandler");
 // so tests can import it and send requests with Supertest.
 const app = express();
 
+// On Render the app sits behind one proxy; trust it so req.ip is the real client
+// (the login rate limit counts per client IP).
+app.set("trust proxy", 1);
+
 app.use(helmet()); // safe HTTP headers; also removes "X-Powered-By: Express"
 app.use(express.json({ limit: "10kb" })); // our requests are tiny; bigger bodies get a 413
 
