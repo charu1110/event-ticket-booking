@@ -20,22 +20,21 @@ export default function EventCard({ event, children }) {
         </div>
         {sellingFast && <span className="absolute top-3 right-0 rounded-l-md bg-coral-dark px-3 py-1 text-xs font-semibold text-white">Selling fast</span>}
         {event.seatsAvailable === 0 && <span className="absolute top-3 right-0 rounded-l-md bg-ink px-3 py-1 text-xs font-semibold text-paper">Sold out</span>}
+        <div className="absolute bottom-3 left-3">
+          <CategoryTag category={event.category} />
+        </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <div className="flex items-center justify-between gap-2">
-          <CategoryTag category={event.category} />
-          <span className="font-mono text-[11px] text-muted">{dateParts(event.dateTime).time}</span>
-        </div>
+      <div className="flex flex-1 flex-col gap-2.5 p-4">
         <div>
           <h3 className="text-lg leading-snug font-bold text-ink">{event.name}</h3>
-          <p className="mt-0.5 text-sm text-muted">
+          <p className="mt-0.5 truncate text-sm text-muted">
             {place}
-            {city && ` · ${city}`}
+            {city && ` · ${city}`} · {dateParts(event.dateTime).time}
           </p>
         </div>
         <SeatsBar left={event.seatsAvailable} sold={sold} />
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
           <p>
             <span className="text-xl font-bold text-ink">{formatPrice(event.ticketPrice)}</span>
             <span className="text-xs text-muted"> / ticket</span>

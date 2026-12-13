@@ -19,7 +19,7 @@ export default function FilterBar({ query, category, onSearch, onCategory }) {
 
   return (
     <div className="sticky top-14 z-30 border-b border-line bg-paper">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:px-6 md:flex-row md:items-center md:gap-5">
+      <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-4 py-2.5 sm:px-6 md:flex-row md:items-center md:gap-5">
         <form onSubmit={handleSubmit} role="search" className="relative w-full md:w-72">
           <svg className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
