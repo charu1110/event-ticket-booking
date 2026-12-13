@@ -25,7 +25,7 @@ There is no public way to become an admin: `npm run seed` is the only way. Runni
 npm run seed:demo      # 8 upcoming events, 2 demo users and a few bookings
 ```
 
-It only adds what is missing, so running it again changes nothing. Demo logins (normal users):
+It only adds what is missing (and refreshes each demo event's photo), so running it again is safe. Demo logins (normal users):
 
 | Name | Email | Password |
 |---|---|---|
@@ -46,8 +46,11 @@ npm run dev            # http://localhost:5173
 
 In development Vite forwards `/api` calls to the backend on port 5000, so no CORS setup is needed.
 
-Pages: log in / register, events with search and category filter, booking from each event card,
-My bookings (with cancel), and an Admin page (create, edit, delete events) for admins only.
+Pages: log in / register, events (featured event, search, category chips, photo cards), booking from each card,
+My bookings (ticket stubs with cancel), and an Admin page (create, edit, delete events, with an image URL and live preview) for admins only.
+
+Events can have an optional `imageUrl`: a full http(s) URL or a path on the site such as `/events/monsoon-beats.webp`.
+Without one, the card shows a block in the category colour.
 
 ## Manual test checklist (frontend)
 
@@ -55,7 +58,7 @@ The frontend has no automated tests (see [docs/DECISIONS.md](docs/DECISIONS.md))
 are covered by the backend tests. Before a release, check these by hand:
 
 **Auth**
-- [ ] Register a new account → you are logged in and see "Hi, <name>".
+- [ ] Register a new account → you are logged in and see your name in the navbar.
 - [ ] Register again with the same email → "Email is already registered".
 - [ ] Log in with a wrong password → "Invalid email or password".
 - [ ] Refresh the page → you stay logged in. Log out → back to the login page.
@@ -63,16 +66,18 @@ are covered by the backend tests. Before a release, check these by hand:
 **Events and search**
 - [ ] The events page shows only upcoming events, soonest first.
 - [ ] Search by part of a name or venue (e.g. "arena") → only matching events.
-- [ ] Pick a category → the list is filtered; search + category together also work.
+- [ ] Pick a category chip → the list is filtered; search + category together also work.
+- [ ] The featured event at the top shows a photo, a countdown ("in 12 days") and Book now.
+- [ ] An event without an image shows a block in its category colour.
 
 **Booking**
-- [ ] Logged out → each card says "Log in to book tickets".
-- [ ] Book 2 tickets → success message with the total; seats left go down by 2.
-- [ ] Book all remaining seats → the card shows "Sold out" and the form disappears.
+- [ ] Logged out → each card shows "Log in to book".
+- [ ] Book 2 tickets → "Ticket booked" toast with a link to My Bookings; seats left go down by 2.
+- [ ] Under 25% of seats left → "Selling fast" ribbon. Book all remaining seats → "Sold out".
 
 **My bookings**
 - [ ] My bookings lists your bookings, newest first, with event, tickets and total.
-- [ ] Cancel a booking → status becomes "cancelled"; the event's seats go back up.
+- [ ] Cancel a booking → the ticket gets a CANCELLED stamp; the event's seats go back up.
 - [ ] A cancelled booking has no Cancel button.
 
 **Admin** (log in with the seeded admin)
@@ -80,8 +85,27 @@ are covered by the backend tests. Before a release, check these by hand:
 - [ ] Create an event → it appears in the table.
 - [ ] Create one with an existing event code → "Event code already exists".
 - [ ] Edit an event (e.g. seats) → the table shows the new value.
+- [ ] Type an image URL → the preview updates; `ftp://...` → "Image URL must be an http(s) URL or a path starting with /"; empty → no image.
 - [ ] Delete an event that has confirmed bookings → "Cannot delete an event that has confirmed bookings".
 - [ ] Delete an event with no bookings → it disappears from the table.
+
+## Photo credits
+
+The demo event photos in `frontend/public/events/` were resized and cropped to 1200×900 and saved as WebP.
+They are illustrations, not photos of the actual venues.
+
+| File | Photo | Source and licence |
+|---|---|---|
+| `monsoon-beats.webp` | "Energetic Concert Crowd with Raised Hands" by Caleb Oquendo | [Pexels](https://www.pexels.com/photo/energetic-concert-crowd-with-raised-hands-30433580/), Pexels License |
+| `indie-nights.webp` | "A Band Performing on the Stage" by Big Bag Films | [Pexels](https://www.pexels.com/photo/a-band-performing-on-the-stage-8512201/), Pexels License |
+| `devcon-india.webp` | "Speaker Presenting at Conference with Audience" by Matheus Bertelli | [Pexels](https://www.pexels.com/photo/speaker-presenting-at-conference-with-audience-34774320/), Pexels License |
+| `ai-builders-summit.webp` | "People with Laptops at Lecture in Technical School" by ThisIsEngineering | [Pexels](https://www.pexels.com/photo/people-with-laptops-at-lecture-in-technical-school-19895774/), Pexels License |
+| `t20-final.webp` | "Night Cricket Match at Narendra Modi Stadium" by Shlok | [Pexels](https://www.pexels.com/photo/night-cricket-match-at-narendra-modi-stadium-36230651/), Pexels License |
+| `kabaddi-masters.webp` | "Kabaddi Game play" by Avinashsatamraju | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Kabaddi_Game_play(2273574).jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); this resized version is shared under the same licence |
+| `last-train-to-shimla.webp` | "People at Theater" by Monica Silvestre | [Pexels](https://www.pexels.com/photo/people-at-theater-713149/), Pexels License |
+| `saturday-standup.webp` | "Dimly Lit Theater Stage with Red Curtains" by Martin de Arriba | [Pexels](https://www.pexels.com/photo/dimly-lit-theater-stage-with-red-curtains-29858812/), Pexels License |
+
+Fonts: Anton, Archivo and IBM Plex Mono (SIL Open Font License), installed through Fontsource.
 
 ## Project structure
 
